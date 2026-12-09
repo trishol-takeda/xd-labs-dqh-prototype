@@ -10,6 +10,7 @@ export interface TabDef {
 
 /** Top-level tabs. A tab stays active for every page under its route. */
 export const TABS: readonly TabDef[] = [
+  { label: 'Data Hub', route: '/hub', icon: 'spark', flag: 'data-hub' },
   { label: 'Data Remediation', route: '/remediation', icon: 'layers' },
   { label: 'My Domain', route: '/my-domain', icon: 'database', flag: 'my-domain' },
 ];

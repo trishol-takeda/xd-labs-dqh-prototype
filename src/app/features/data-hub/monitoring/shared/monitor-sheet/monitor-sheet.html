@@ -1,0 +1,27 @@
+<dialog
+  #dlg
+  class="sheet"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-labelledby]="titleId"
+  (cancel)="onCancel($event)"
+  (click)="onDialogClick($event)"
+  (keydown)="onKeydown($event)"
+>
+  <div class="sheet-in">
+    <header class="sheet-head">
+      <div class="wrap">
+        @if (eyebrow()) {
+          <p class="small muted">{{ eyebrow() }}</p>
+        }
+        <h3 [id]="titleId">{{ heading() }}</h3>
+      </div>
+      <button #closeBtn type="button" class="btn small ghost" aria-label="Close details" (click)="closed.emit()">
+        <app-icon name="x" [size]="16" />
+      </button>
+    </header>
+    <div class="sheet-body">
+      <ng-content />
+    </div>
+  </div>
+</dialog>

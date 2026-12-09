@@ -1,0 +1,13 @@
+:host { display: block; }
+.domain { display: grid; gap: 14px; height: 100%; align-content: start; grid-template-rows: auto auto 1fr auto; padding: 16px; }
+.domain.open { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand), var(--shadow); }
+.head { flex-wrap: nowrap; align-items: flex-start; }
+.head h3 { font-size: 1.15rem; min-width: 0; overflow-wrap: anywhere; }
+.score { display: grid; gap: 6px; }
+.score p { margin: 0; }
+.score-line { align-items: baseline; gap: 10px; }
+.figure { font-size: 1.5rem; line-height: 1.2; font-weight: var(--prim-typography-weight-semibold); }
+.facts { display: grid; gap: 10px; padding: 12px; background: var(--surface-2); border-radius: var(--border-radius-md); align-content: start; }
+.facts section { display: grid; gap: 6px; }
+.facts hr { border: 0; border-top: 1px solid var(--line); margin: 0; width: 100%; }
+.actions { gap: 6px; }

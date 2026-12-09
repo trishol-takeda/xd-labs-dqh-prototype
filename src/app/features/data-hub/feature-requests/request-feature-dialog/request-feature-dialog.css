@@ -1,0 +1,22 @@
+.dh-fr-dialog {
+  width: calc(100% - 32px);
+  max-width: 560px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--border-radius-xl);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-elevation-5, var(--shadow));
+  font-family: var(--font);
+}
+.dh-fr-dialog::backdrop { background: color-mix(in srgb, var(--color-background-surface-inverse) 45%, transparent); }
+.dh-fr-dialog-in { display: grid; gap: 12px; padding: 24px; }
+.dh-fr-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dh-fr-dialog-head h3 { margin: 0; font-size: var(--typography-heading-sm-size, 1.25rem); }
+.dh-fr-x { min-width: 32px; justify-content: center; }
+.dh-fr-dialog textarea { resize: none; min-height: 160px; }
+.dh-fr-field-error { margin: -6px 0 0; font-size: 0.85rem; }
+.dh-fr-help { display: grid; gap: 4px; }
+.dh-fr-help p { margin: 0; }
+.dh-fr-dialog .callout { margin: 0; }
+.dh-fr-dialog-foot { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }

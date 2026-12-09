@@ -1,0 +1,79 @@
+<div class="table-wrap">
+  <table data-testid="dh-home-product-table">
+    <caption>
+      {{ caption() }}
+      <span class="sr-only">{{ sortDescription() }} Column headers are buttons that change the order.</span>
+    </caption>
+    <thead>
+      <tr>
+        @for (col of columns; track col.key) {
+          <th scope="col" [class.num]="col.num" [attr.aria-sort]="ariaSort(col.key)">
+            <button type="button" class="sort" (click)="sortBy(col.key)">
+              {{ col.label }}
+              @if (ariaSort(col.key); as dir) {
+                <app-icon [name]="dir === 'ascending' ? 'arrow-up' : 'arrow-down'" [size]="12" />
+              }
+            </button>
+          </th>
+        }
+        <th scope="col">Lowest dimension</th>
+        <th scope="col">Trustee</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of sorted(); track row.product.id) {
+        @let p = row.product;
+        @let b = band(p.score);
+        <tr>
+          <th scope="row" class="name-cell">
+            <a [routerLink]="['/hub/data-products', p.id]">{{ p.name }}</a>
+            @if (extremes().lowest === p.id) {
+              <app-badge label="Lowest" tone="neutral" icon="arrow-down" />
+            } @else if (extremes().highest === p.id) {
+              <app-badge label="Highest" tone="neutral" icon="arrow-up" />
+            }
+          </th>
+          <td class="muted">{{ p.subDomain }}</td>
+          <td>
+            <div class="score-cell">
+              <span class="mono strong" [class]="'mono strong tone-' + b.tone">{{ formatScore(p.score) }}</span>
+              <app-badge [label]="b.label" [tone]="b.tone" [icon]="b.icon" />
+              <app-dh-score-bar class="bar" [score]="p.score" />
+            </div>
+          </td>
+          <td class="num">
+            @if (row.delta !== null) {
+              <app-dh-delta [delta]="row.delta" />
+            } @else {
+              <span class="muted">{{ empty }}</span>
+            }
+          </td>
+          <td class="num">
+            @if (row.failingRecords !== null) {
+              <span [attr.title]="full(row.failingRecords) + ' failing records'">
+                <span aria-hidden="true">{{ compact(row.failingRecords) }}</span>
+                <span class="sr-only">{{ full(row.failingRecords) }}</span>
+              </span>
+            } @else {
+              <span class="muted">{{ empty }}</span>
+            }
+          </td>
+          <td>
+            @if (row.lowestDimension; as d) {
+              {{ d.dimension }} <span class="muted mono">{{ formatScore(d.score) }}</span>
+            } @else {
+              <span class="muted">{{ empty }}</span>
+            }
+          </td>
+          <td>
+            @if (p.trustee; as t) {
+              {{ t }}
+            } @else {
+              <span class="muted">Not assigned</span>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

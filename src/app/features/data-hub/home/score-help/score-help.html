@@ -1,0 +1,30 @@
+<button
+  #trigger
+  type="button"
+  class="link-button"
+  [attr.aria-expanded]="open()"
+  aria-controls="dh-score-help"
+  (click)="toggle()"
+>
+  <app-icon name="info" [size]="14" />How the score is calculated
+</button>
+@if (open()) {
+  <section id="dh-score-help" class="help" aria-labelledby="dh-score-help-title">
+    <div class="row between">
+      <h3 id="dh-score-help-title">How the score is calculated</h3>
+      <button type="button" class="btn ghost small" aria-label="Close score help" (click)="close()"><app-icon name="x" [size]="14" /></button>
+    </div>
+    <ol class="steps">
+      @for (step of steps; track step.title) {
+        <li>
+          <strong>{{ step.title }}</strong>
+          <span class="muted">{{ step.text }}</span>
+        </li>
+      }
+    </ol>
+    <p class="small muted footnote">
+      Bands: below 70% is Critical, 70% to below 90% Needs attention, 90% and above Good. An unscored product is left out of every mean rather than
+      counted as zero. Changes compare the products scored on both the latest and the previous run.
+    </p>
+  </section>
+}

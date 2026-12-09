@@ -1,0 +1,7 @@
+@if (score() === null) {
+  <app-badge [label]="label()" tone="neutral" icon="minus" />
+} @else {
+  <span [class]="'score tone-' + band().tone">
+    <app-icon [name]="band().icon" [size]="14" />{{ label() }}<span class="sr-only">, {{ band().label }}</span>
+  </span>
+}

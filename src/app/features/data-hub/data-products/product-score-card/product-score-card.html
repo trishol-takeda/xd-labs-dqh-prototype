@@ -1,0 +1,60 @@
+<article [class]="'score-card strip-' + band().tone" aria-labelledby="dh-overall-title" data-testid="dh-overall-score">
+  <div class="row between">
+    <h3 id="dh-overall-title">Quality score</h3>
+    <app-badge [label]="band().label" [tone]="band().tone" [icon]="band().icon" />
+  </div>
+  <p class="small muted">From the latest rule run, averaged across the product's tables.</p>
+
+  @if (product().score !== null) {
+    <p class="score-line">
+      <span class="big" data-testid="dh-overall-score-value">{{ score() }}</span>
+      <app-dh-delta-value [current]="product().score" [previous]="product().previousScore" />
+    </p>
+  } @else {
+    <p class="big unscored">{{ score() }}</p>
+  }
+
+  @if (tally().total > 0) {
+    <dl class="tallies" data-testid="dh-rule-tallies">
+      <div>
+        <dt><app-icon [name]="statusInfo.fail.icon" [size]="14" />Failing</dt>
+        <dd class="tone-danger">{{ tally().fail }}</dd>
+      </div>
+      <div>
+        <dt><app-icon [name]="statusInfo.warning.icon" [size]="14" />Warning</dt>
+        <dd class="tone-warning">{{ tally().warning }}</dd>
+      </div>
+      <div>
+        <dt><app-icon [name]="statusInfo.pass.icon" [size]="14" />Success</dt>
+        <dd class="tone-success">{{ tally().pass }}</dd>
+      </div>
+      <div class="total">
+        <dt>Total rules</dt>
+        <dd>{{ tally().total }}</dd>
+      </div>
+    </dl>
+  }
+
+  <dl class="facts">
+    <div class="kv">
+      <dt>Trustee</dt>
+      <dd data-testid="dh-trustee">
+        @if (product().trustee; as trustee) {
+          <app-icon name="user" [size]="14" /> {{ trustee }}
+        } @else {
+          <span class="muted">Unassigned</span>
+        }
+      </dd>
+    </div>
+    <div class="kv">
+      <dt>Last run</dt>
+      <dd data-testid="dh-last-run">
+        @if (lastRun(); as at) {
+          {{ at }}
+        } @else {
+          <span class="muted">Not run yet</span>
+        }
+      </dd>
+    </div>
+  </dl>
+</article>

@@ -1,0 +1,19 @@
+<details open>
+  <summary><strong>Legend</strong></summary>
+  <dl class="levels">
+    @for (l of levels; track l.level) {
+      <div class="level">
+        <dt><span [class]="'swatch tone-' + l.tone">{{ l.level }}</span>{{ l.name }}</dt>
+        <dd class="muted small">{{ l.description }}</dd>
+      </div>
+    }
+    <div class="level">
+      <dt><span class="swatch agg tone-neutral">3.4</span>Average</dt>
+      <dd class="muted small">{{ aggregateText }} A product's Overall column is the average of its own levels.</dd>
+    </div>
+    <div class="level">
+      <dt><span class="swatch tone-none">–</span>Not assessed</dt>
+      <dd class="muted small">The capability has no level recorded yet.</dd>
+    </div>
+  </dl>
+</details>

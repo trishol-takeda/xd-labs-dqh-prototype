@@ -1,0 +1,46 @@
+<div class="tile-grid">
+  <div class="tile">
+    <span class="label">Products assessed</span>
+    <span class="big">{{ summary().productCount }}</span>
+    <span class="muted small">across {{ summary().domainCount }} domain{{ summary().domainCount === 1 ? '' : 's' }}</span>
+  </div>
+  <div class="tile">
+    <span class="label">Average level</span>
+    <span class="big">{{ overall().text }}<span class="of muted"> / 5</span></span>
+    @if (overall().level) {
+      <span [class]="'level-tag tone-' + overall().tone">{{ levelName(summary().overall) }}</span>
+    }
+  </div>
+  <div class="tile">
+    <span class="label">Strongest capability</span>
+    @if (summary().strongest; as s) {
+      <span class="name">{{ s.capability }}</span>
+      <span class="muted small">average {{ format(s.average) }}, {{ levelName(s.average) }}</span>
+    } @else {
+      <span class="name muted">–</span>
+    }
+  </div>
+  <div class="tile">
+    <span class="label">Weakest capability</span>
+    @if (summary().weakest; as w) {
+      <span class="name">{{ w.capability }}</span>
+      <span class="muted small">average {{ format(w.average) }}, {{ levelName(w.average) }}</span>
+    } @else {
+      <span class="name muted">–</span>
+    }
+  </div>
+</div>
+
+<div class="spread">
+  <h3>Products by overall level</h3>
+  <ul class="plain dist">
+    @for (d of distribution(); track d.level) {
+      <li class="dist-row">
+        <span class="small">{{ d.level }} {{ d.name }}</span>
+        <span class="bar" aria-hidden="true"><span [class]="'fill tone-' + d.tone" [style.width]="d.width"></span></span>
+        <span class="mono small">{{ d.count }}<span class="sr-only"> product{{ d.count === 1 ? '' : 's' }}</span></span>
+      </li>
+    }
+  </ul>
+  <p class="muted small">Last assessment {{ lastAssessed() }}</p>
+</div>

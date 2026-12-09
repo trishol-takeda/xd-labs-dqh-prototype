@@ -1,0 +1,65 @@
+<div class="card-head">
+  <h2 id="dh-tables-title">Tables and scores</h2>
+  @if (tables().length) {
+    <label class="search">
+      <span class="sr-only">Search tables by table or schema name</span>
+      <app-icon name="search" [size]="15" />
+      <input type="search" placeholder="Search tables" [value]="search()" (input)="search.set($any($event.target).value)" data-testid="dh-tables-search" />
+    </label>
+  }
+</div>
+
+@if (tables().length === 0) {
+  <app-state-panel kind="empty" title="No tables recorded" message="No tables have been added to this data product yet." [compact]="true" />
+} @else if (rows().length === 0) {
+  <app-state-panel kind="no-results" title="No tables match your search" message="Try another table or schema name." [compact]="true">
+    <button type="button" class="btn small" (click)="search.set('')">Clear search</button>
+  </app-state-panel>
+} @else {
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="dh-tables-title">
+    <table data-testid="dh-tables-table">
+      <caption class="sr-only">Tables of {{ productName() }} with their quality score and change since the previous run</caption>
+      <thead>
+        <tr>
+          <th scope="col" [attr.aria-sort]="ariaSort(sort(), 'name')">
+            <app-dh-sort-button label="Table" [state]="ariaSort(sort(), 'name')" (sortRequest)="sortBy('name')" />
+          </th>
+          <th scope="col" [attr.aria-sort]="ariaSort(sort(), 'schema')">
+            <app-dh-sort-button label="Schema" [state]="ariaSort(sort(), 'schema')" (sortRequest)="sortBy('schema')" />
+          </th>
+          <th scope="col" class="num" [attr.aria-sort]="ariaSort(sort(), 'rowCount')">
+            <app-dh-sort-button label="Rows" [state]="ariaSort(sort(), 'rowCount')" (sortRequest)="sortBy('rowCount')" />
+          </th>
+          <th scope="col" class="num" [attr.aria-sort]="ariaSort(sort(), 'rules')">
+            <app-dh-sort-button label="Rules (failing)" [state]="ariaSort(sort(), 'rules')" (sortRequest)="sortBy('rules')" />
+          </th>
+          <th scope="col" class="num" [attr.aria-sort]="ariaSort(sort(), 'score')">
+            <app-dh-sort-button label="Quality score" [state]="ariaSort(sort(), 'score')" (sortRequest)="sortBy('score')" />
+          </th>
+          <th scope="col" class="num" [attr.aria-sort]="ariaSort(sort(), 'delta')">
+            <app-dh-sort-button label="Change" [state]="ariaSort(sort(), 'delta')" (sortRequest)="sortBy('delta')" />
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of rows(); track r.table.id) {
+          <tr>
+            <td class="mono-font wrap">{{ r.table.name }}</td>
+            <td class="mono-font">{{ r.table.schema }}</td>
+            <td class="num">{{ full(r.table.rowCount) }}</td>
+            <td class="num">
+              @if (r.tally.total) {
+                {{ r.tally.total }} <span class="muted">({{ r.tally.fail }})</span>
+              } @else {
+                <span class="muted">No rules</span>
+              }
+            </td>
+            <td class="num"><app-dh-score-value [score]="r.table.score" /></td>
+            <td class="num"><app-dh-delta-value [current]="r.table.score" [previous]="r.table.previousScore" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted foot">Rows: {{ rows().length }} of {{ tables().length }}</p>
+}

@@ -1,0 +1,72 @@
+:host { display: block; min-width: 0; }
+
+.heatmap { border: 1px solid var(--line); border-radius: var(--border-radius-lg); }
+.heatmap:focus-visible { outline: 2px solid var(--color-border-neutral-focus); outline-offset: 2px; }
+table { min-width: 760px; border-collapse: separate; border-spacing: 0; }
+caption { padding: 10px 14px; }
+
+th.label-col {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 260px;
+  max-width: 320px;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
+}
+thead th { vertical-align: bottom; }
+thead th.label-col { background: var(--surface-2); }
+th.cap { min-width: 84px; text-align: center; white-space: normal; text-transform: none; letter-spacing: normal; font-size: 0.8rem; color: var(--ink-2); }
+th.overall, td.overall { border-left: 2px solid var(--line-strong); }
+
+tbody tr:hover { background: transparent; }
+tbody tr:last-child td, tbody tr:last-child th { border-bottom: 1px solid var(--line); }
+tbody:last-of-type tr:last-child td, tbody:last-of-type tr:last-child th { border-bottom: 0; }
+
+tr.domain th.label-col { padding: 4px 8px; background: var(--surface-2); font-size: 0.92rem; color: var(--ink); }
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--border-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--prim-typography-weight-semibold);
+  text-align: left;
+  cursor: pointer;
+}
+.toggle:hover { background: var(--hover); }
+.toggle app-icon { transition: transform 0.15s ease; }
+.toggle app-icon.open { transform: rotate(90deg); }
+.toggle .name { flex: 1; min-width: 0; }
+.toggle .count { font-size: 0.8rem; font-weight: 400; white-space: nowrap; }
+
+tr.product th.label-col { padding: 8px 14px 8px 44px; font-weight: 400; font-size: 0.9rem; color: var(--ink); }
+tr.product th.label-col a { display: block; font-weight: 600; }
+tr.product .sub { display: block; font-size: 0.78rem; }
+
+td.cell {
+  padding: 8px 6px;
+  text-align: center;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--prim-typography-weight-semibold);
+  border-right: 2px solid var(--surface);
+}
+td.cell.tone-danger { background: var(--danger-bg); color: var(--danger-fg); }
+td.cell.tone-warning { background: var(--warning-bg); color: var(--warning-fg); }
+td.cell.tone-neutral { background: var(--neutral-bg); color: var(--neutral-fg); }
+td.cell.tone-info { background: var(--info-bg); color: var(--info-fg); }
+td.cell.tone-success { background: var(--success-bg); color: var(--success-fg); }
+td.cell.tone-none { background: var(--surface); color: var(--muted); }
+
+/* Averages carry an inset dashed rule so a rollup never reads as a single product's level. */
+td.cell.agg { outline: 1px dashed currentColor; outline-offset: -4px; font-style: italic; }

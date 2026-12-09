@@ -4,7 +4,7 @@
 .glyph { width: 56px; height: 56px; border-radius: var(--border-radius-xl); display: grid; place-items: center; background: var(--surface-2); color: var(--muted); }
 .compact .glyph { width: 40px; height: 40px; }
 .glyph.danger { background: var(--danger-bg); color: var(--danger-fg); }
-h2 { font-size: var(--typography-body-md-size); line-height: var(--typography-body-md-line-height); }
+.title { font-size: var(--typography-body-md-size); line-height: var(--typography-body-md-line-height); }
 p { color: var(--muted); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 4px; }
 .actions:empty { display: none; }

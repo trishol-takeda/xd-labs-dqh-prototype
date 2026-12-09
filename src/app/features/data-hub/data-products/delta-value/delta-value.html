@@ -1,0 +1,7 @@
+@if (delta(); as d) {
+  <span [class]="'delta tone-' + d.tone">
+    <app-icon [name]="d.icon" [size]="13" /><span aria-hidden="true">{{ d.label }}</span><span class="sr-only">{{ d.spoken }}</span>
+  </span>
+} @else {
+  <span class="muted"><span aria-hidden="true">—</span><span class="sr-only">No previous run to compare</span></span>
+}

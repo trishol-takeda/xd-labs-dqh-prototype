@@ -1,0 +1,102 @@
+@if (product(); as p) {
+  <header class="detail-head">
+    <a class="back" routerLink="/hub/data-products" data-testid="dh-product-back">
+      <app-icon name="arrow-right" [size]="15" class="flip" />Back to all data products
+    </a>
+    <app-breadcrumbs [items]="crumbs()" />
+    <div class="page-head">
+      <div class="stack title-block">
+        <h1 data-testid="dh-product-title">{{ p.name }}</h1>
+        <p class="muted">{{ p.description }}</p>
+        <div class="pill-list">
+          <span class="pill">{{ domain()?.name ?? 'No domain' }}</span>
+          <span class="pill">{{ p.subDomain }}</span>
+          @for (t of p.tags; track t) {
+            <span class="pill info">{{ t }}</span>
+          }
+        </div>
+      </div>
+      <button type="button" class="btn small" (click)="ask()" data-testid="dh-ask-product">
+        <app-icon name="spark" [size]="14" />Ask about this product
+      </button>
+    </div>
+  </header>
+
+  <section class="card" aria-labelledby="dh-metrics-title">
+    <div class="card-head">
+      <div>
+        <h2 id="dh-metrics-title">Quality metrics</h2>
+        <p class="small">Each dimension is scored from its own rules; together they make up the overall score.</p>
+      </div>
+      <app-badge [label]="band().label" [tone]="band().tone" [icon]="band().icon" />
+    </div>
+
+    <div class="metrics" [class.with-dims]="p.score !== null">
+      <app-dh-product-score-card [product]="p" [tally]="tally()" />
+      @if (p.score !== null) {
+        <ul class="plain dim-grid" aria-label="Quality dimensions">
+          @for (d of dimensions(); track d.dimension) {
+            <li><app-dh-dimension-card [summary]="d" /></li>
+          }
+        </ul>
+      } @else {
+        <p class="callout neutral" data-testid="dh-unscored-note">
+          <app-icon name="info" [size]="16" />
+          <span>This data product has not been scored yet, so there is no breakdown by dimension. It appears after its first rule run.</span>
+        </p>
+      }
+    </div>
+  </section>
+
+  <section class="card tabs-card">
+    <div class="tablist" role="tablist" aria-label="Data product details">
+      @for (t of tabs; track t.id; let i = $index) {
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          [id]="'dh-tab-' + t.id"
+          [attr.aria-selected]="activeTab() === t.id"
+          [attr.aria-controls]="'dh-panel-' + t.id"
+          [attr.tabindex]="activeTab() === t.id ? 0 : -1"
+          [attr.data-testid]="'dh-tab-' + t.id"
+          (click)="selectTab(t.id)"
+          (keydown)="onTabKey($event, i)"
+        >
+          {{ t.label }}
+          <span class="count">{{ t.id === 'tables' ? tables().length : tally().total }}</span>
+        </button>
+      }
+    </div>
+
+    @for (t of tabs; track t.id) {
+      <div role="tabpanel" class="panel" [id]="'dh-panel-' + t.id" [attr.aria-labelledby]="'dh-tab-' + t.id" [hidden]="activeTab() !== t.id" tabindex="0">
+        @if (activeTab() === t.id) {
+          @if (t.id === 'tables') {
+            <app-dh-product-tables-tab [tables]="tables()" [productName]="p.name" />
+          } @else {
+            <app-dh-product-rules-tab [tables]="tables()" [productName]="p.name" />
+          }
+        }
+      </div>
+    }
+  </section>
+} @else {
+  <header class="detail-head">
+    <a class="back" routerLink="/hub/data-products"><app-icon name="arrow-right" [size]="15" class="flip" />Back to all data products</a>
+    <h1 class="sr-only">Data product</h1>
+  </header>
+  @if (store.isEmptyDemo()) {
+    <app-state-panel kind="empty" title="No data products yet" message="Data products appear here once they are published to the Data Hub.">
+      <a class="btn small" routerLink="/hub/data-products">Back to all data products</a>
+    </app-state-panel>
+  } @else {
+    <app-state-panel
+      kind="not-found"
+      title="Data product not found"
+      message="This data product is not in the catalogue, or the link that brought you here is out of date."
+    >
+      <a class="btn small primary" routerLink="/hub/data-products" data-testid="dh-product-not-found-back">Back to all data products</a>
+    </app-state-panel>
+  }
+}

@@ -1,0 +1,33 @@
+:host { display: block; min-width: 0; }
+.assistant { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--surface); }
+.assistant-head { display: flex; align-items: center; gap: 8px; padding: 12px 12px 12px 16px; border-bottom: 1px solid var(--line); }
+.assistant-title { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.assistant-title h2 { margin: 0; font-size: 1rem; line-height: 1.4; }
+.icon-btn { min-width: 32px; justify-content: center; }
+.avatar { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: var(--brand-soft); color: var(--color-text-brand); }
+.preview-note { margin: 12px 16px 0; font-size: 0.8rem; }
+.assistant-body { flex: 1; min-height: 0; overflow-y: auto; }
+.conversation { display: grid; gap: 18px; padding: 16px; }
+.turn { display: flex; gap: 10px; align-items: flex-start; }
+.turn-body { flex: 1; min-width: 0; display: grid; gap: 10px; }
+.greeting { margin: 0; line-height: 1.55; }
+.starters { display: grid; gap: 6px; }
+.suggestion {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 36px;
+  padding: 6px 10px; text-align: left; font: inherit; font-size: 0.85rem; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--border-radius-md); cursor: pointer;
+}
+.suggestion:hover { background: var(--hover); }
+.question {
+  margin: 0; justify-self: end; max-width: 85%; padding: 8px 14px; border-radius: var(--border-radius-lg);
+  background: var(--color-background-surface-inverse); color: var(--color-text-inverse); line-height: 1.5; overflow-wrap: anywhere;
+}
+.working { display: flex; align-items: center; gap: 8px; }
+.working p { margin: 0; color: var(--ink-2); font-size: 0.85rem; }
+.pulse { width: 10px; height: 10px; border-radius: 999px; background: var(--brand); animation: dh-pulse 1s ease-in-out infinite alternate; }
+@keyframes dh-pulse { from { opacity: 0.35; } to { opacity: 1; } }
+.stopped { margin: 0; font-style: italic; }
+.composer { display: grid; gap: 6px; padding: 12px 16px 14px; border-top: 1px solid var(--line); }
+.composer-row { display: flex; align-items: flex-end; gap: 8px; }
+.composer textarea { flex: 1; min-width: 0; min-height: 44px; resize: none; }
+.footnote { margin: 0; font-size: 0.75rem; color: var(--muted); }

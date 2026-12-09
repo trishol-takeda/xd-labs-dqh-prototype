@@ -20,6 +20,7 @@ Trustee → Data product → Table → Field → Check → Failing records → *
 
 | Route | Screen |
 |---|---|
+| `/#/hub` | **Data Hub** tab (January release preview), behind the `data-hub` feature flag: Home, Data Products (and a product's detail), My Data (placeholder), Monitoring (Pipeline Monitor, Data Table Monitor), Data Maturity, the Ask Data Hub panel and Feature requests (`/#/hub/requests`, behind `feature-requests`). See [docs/DATA_HUB.md](docs/DATA_HUB.md) |
 | `/#/my-domain` | **My Domain** tab (DAD-4278), behind the `my-domain` feature flag: set up scope, home, products, tables, dimensions, rules, failure analysis, issue. See [docs/MY_DOMAIN.md](docs/MY_DOMAIN.md) |
 | `/#/remediation` | **Data Remediation** tab: role landing (a trustee gets *Start here* and their own products) |
 | `/#/remediation/all` | All products |

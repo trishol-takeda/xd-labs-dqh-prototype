@@ -1,0 +1,19 @@
+:host { display: block; min-width: 0; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.toolbar .grow { flex: 1 1 240px; }
+.card-head { margin-bottom: 0; }
+
+.full-view {
+  width: calc(100vw - 32px);
+  max-width: none;
+  max-height: calc(100vh - 32px);
+  padding: 16px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--border-radius-xl);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-elevation-5);
+}
+.full-view[open] { display: grid; gap: 16px; }
+.full-view::backdrop { background: var(--color-background-surface-inverse); opacity: 0.5; }
+.full-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }

@@ -1,0 +1,8 @@
+:host { display: block; }
+.search { position: relative; display: block; flex: 0 1 320px; min-width: 200px; }
+.search app-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search input { padding-left: 34px; }
+.table-wrap { border: 1px solid var(--line); border-radius: var(--border-radius-md); }
+.table-wrap:focus-visible { outline-offset: -2px; }
+td { vertical-align: middle; }
+.foot { margin-top: 8px; }

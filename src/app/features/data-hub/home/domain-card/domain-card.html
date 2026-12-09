@@ -1,0 +1,63 @@
+@let s = summary();
+<article class="card domain" [class.open]="open()" [attr.aria-labelledby]="headingId()" [attr.data-testid]="'dh-domain-card-' + s.domain.id">
+  <div class="row between head">
+    <h3 [id]="headingId()">{{ s.domain.name }}</h3>
+    <app-badge [label]="band().label" [tone]="band().tone" [icon]="band().icon" />
+  </div>
+
+  <div class="score">
+    <div class="row score-line">
+      <span class="figure mono" [class]="'figure mono tone-' + band().tone">{{ scoreText() }}</span>
+      @if (s.rollup && s.rollup.delta !== null) {
+        <app-dh-delta [delta]="s.rollup.delta" />
+      }
+    </div>
+    <app-dh-score-bar [score]="s.rollup?.score ?? null" />
+    <p class="small muted">{{ productLabel() }} · {{ rules() }}</p>
+  </div>
+
+  <div class="facts">
+    <section aria-label="Data product extremes">
+      <h4 class="small">Data product</h4>
+      <app-dh-extreme-row
+        kind="lowest"
+        [name]="s.lowestProduct?.product?.name ?? null"
+        [score]="s.lowestProduct?.score ?? null"
+        [link]="s.lowestProduct ? ['/hub/data-products', s.lowestProduct.product.id] : null"
+      />
+      <app-dh-extreme-row
+        kind="highest"
+        [name]="s.highestProduct?.product?.name ?? null"
+        [score]="s.highestProduct?.score ?? null"
+        [link]="s.highestProduct ? ['/hub/data-products', s.highestProduct.product.id] : null"
+      />
+    </section>
+    <hr />
+    <section aria-label="Dimension extremes">
+      <h4 class="small">Dimension</h4>
+      <app-dh-extreme-row kind="lowest" [name]="s.lowestDimension?.dimension ?? null" [score]="s.lowestDimension?.score ?? null" />
+      <app-dh-extreme-row kind="highest" [name]="s.highestDimension?.dimension ?? null" [score]="s.highestDimension?.score ?? null" />
+    </section>
+  </div>
+
+  <div class="row actions">
+    <button
+      type="button"
+      class="btn small"
+      [class.primary]="open()"
+      [id]="toggleId()"
+      [attr.aria-expanded]="open()"
+      [attr.aria-controls]="open() ? panelId() : null"
+      [disabled]="!s.products.length"
+      (click)="toggled.emit()"
+    >
+      <app-icon [name]="open() ? 'arrow-up' : 'chevron'" [size]="14" />{{ open() ? 'Hide' : 'Show' }} data products
+      <span class="sr-only">in {{ s.domain.name }}</span>
+    </button>
+    @if (s.rollup) {
+      <button type="button" class="btn small ghost" (click)="ask.emit()">
+        <app-icon name="spark" [size]="14" />Ask about this<span class="sr-only">: {{ s.domain.name }}</span>
+      </button>
+    }
+  </div>
+</article>

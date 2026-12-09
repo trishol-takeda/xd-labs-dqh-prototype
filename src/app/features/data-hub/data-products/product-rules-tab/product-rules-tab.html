@@ -1,0 +1,109 @@
+<div class="head">
+  <h2 id="dh-rules-title">Rules behind the score</h2>
+  @if (all().length) {
+    <p class="small muted">
+      {{ tally().fail }} failing · {{ tally().warning }} warning · {{ tally().pass }} passing · {{ tally().total }} in total. Lowest pass rate first.
+    </p>
+  }
+</div>
+
+@if (all().length === 0) {
+  <app-state-panel kind="empty" title="No rules recorded" message="No quality rules run on this data product yet, so it has no score." [compact]="true" />
+} @else {
+  <div class="toolbar">
+    <label class="search">
+      <span class="sr-only">Search rules by code, description, field or table</span>
+      <app-icon name="search" [size]="15" />
+      <input
+        type="search"
+        placeholder="Search rules"
+        [value]="filter().search"
+        (input)="patch({ search: $any($event.target).value })"
+        data-testid="dh-rules-search"
+      />
+    </label>
+    <div class="row" role="group" aria-label="Filter rules by status">
+      <button type="button" class="chip" [attr.aria-pressed]="!filter().status" (click)="patch({ status: '' })">All {{ tally().total }}</button>
+      @for (s of statuses; track s) {
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="filter().status === s"
+          [attr.data-testid]="'dh-rules-status-' + s"
+          (click)="patch({ status: s })"
+        >
+          <app-icon [name]="statusInfo[s].icon" [size]="13" />{{ statusInfo[s].label }} {{ tally()[s] }}
+        </button>
+      }
+    </div>
+    <label class="dim-select">
+      <span class="sr-only">Dimension</span>
+      <select (change)="chooseDimension($any($event.target).value)" data-testid="dh-rules-dimension">
+        <option value="" [selected]="!filter().dimension">All dimensions</option>
+        @for (d of dimensions; track d) {
+          <option [value]="d" [selected]="d === filter().dimension">{{ d }}</option>
+        }
+      </select>
+    </label>
+    @if (filtered()) {
+      <button type="button" class="btn small ghost" (click)="clear()"><app-icon name="x" [size]="13" />Clear filters</button>
+    }
+  </div>
+
+  <p class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{ rows().length }} of {{ all().length }} rules</p>
+
+  @if (rows().length === 0) {
+    <app-state-panel kind="no-results" title="No rules match" message="Change the search or filters to see more rules." [compact]="true">
+      <button type="button" class="btn small" (click)="clear()">Clear filters</button>
+    </app-state-panel>
+  } @else {
+    <div class="table-wrap readable" tabindex="0" role="region" aria-label="Rules table, scrolls sideways">
+      <table data-testid="dh-rules-table">
+        <caption class="sr-only">Rules behind the score of {{ productName() }}, page {{ currentPage() }}</caption>
+        <thead>
+          <tr>
+            <th scope="col" [attr.aria-sort]="ariaSort(sort(), 'code')">
+              <app-dh-sort-button label="Rule" [state]="ariaSort(sort(), 'code')" (sortRequest)="sortBy('code')" />
+            </th>
+            <th scope="col" [attr.aria-sort]="ariaSort(sort(), 'description')">
+              <app-dh-sort-button label="Check" [state]="ariaSort(sort(), 'description')" (sortRequest)="sortBy('description')" />
+            </th>
+            <th scope="col" [attr.aria-sort]="ariaSort(sort(), 'field')">
+              <app-dh-sort-button label="Field" [state]="ariaSort(sort(), 'field')" (sortRequest)="sortBy('field')" />
+            </th>
+            <th scope="col" [attr.aria-sort]="ariaSort(sort(), 'table')">
+              <app-dh-sort-button label="Table" [state]="ariaSort(sort(), 'table')" (sortRequest)="sortBy('table')" />
+            </th>
+            <th scope="col" [attr.aria-sort]="ariaSort(sort(), 'dimension')">
+              <app-dh-sort-button label="Dimension" [state]="ariaSort(sort(), 'dimension')" (sortRequest)="sortBy('dimension')" />
+            </th>
+            <th scope="col" class="num" [attr.aria-sort]="ariaSort(sort(), 'failingRecords')">
+              <app-dh-sort-button label="Failing records" [state]="ariaSort(sort(), 'failingRecords')" (sortRequest)="sortBy('failingRecords')" />
+            </th>
+            <th scope="col" class="num" [attr.aria-sort]="ariaSort(sort(), 'passRate')">
+              <app-dh-sort-button label="Pass rate" [state]="ariaSort(sort(), 'passRate')" (sortRequest)="sortBy('passRate')" />
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of pageRows(); track r.rule.id) {
+            <tr>
+              <td class="mono-font">{{ r.rule.code }}</td>
+              <td class="wrap">{{ r.rule.description }}</td>
+              <td class="mono-font">{{ r.rule.field }}</td>
+              <td class="mono-font">{{ r.tableName }}</td>
+              <td>{{ r.rule.dimension }}</td>
+              <td class="num">{{ full(r.rule.failingRecords) }}</td>
+              <td class="num">
+                <span [class]="'rate tone-' + statusInfo[r.rule.status].tone">
+                  <app-icon [name]="statusInfo[r.rule.status].icon" [size]="14" />{{ r.rule.passRate.toFixed(1) }}%<span class="sr-only">, {{ statusInfo[r.rule.status].label }}</span>
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="currentPage()" [pageSize]="pageSize" [total]="rows().length" (pageChange)="page.set($event)" />
+  }
+}

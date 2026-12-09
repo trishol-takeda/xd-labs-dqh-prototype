@@ -1,0 +1,24 @@
+:host { display: block; }
+.fr-page { width: 100%; max-width: 880px; margin: 0 auto; display: grid; gap: 20px; }
+.page-head { align-items: flex-end; }
+.page-head h2 { margin: 0 0 4px; }
+.page-head p { margin: 0; }
+
+.fr-list { list-style: none; margin: 0; padding: 0; }
+.fr-row { display: flex; align-items: center; gap: 20px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.fr-list .fr-row:last-child, div > .fr-row:last-child { border-bottom: 0; }
+.fr-head { padding-top: 10px; padding-bottom: 10px; background: var(--bg); font-size: 0.78rem; font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--line); }
+.fr-total { width: 64px; flex: none; text-align: center; }
+.fr-main { flex: 1; min-width: 0; }
+.fr-vote { width: 112px; flex: none; text-align: center; }
+.fr-count { display: block; font-size: 1.375rem; line-height: 1.625rem; font-weight: 700; color: var(--ink); }
+.fr-word { display: block; font-size: 0.75rem; color: var(--ink-2); }
+.fr-title { margin: 0; font-size: 0.95rem; font-weight: 600; color: var(--ink); }
+.fr-byline { margin: 2px 0 0; font-size: 0.82rem; color: var(--ink-2); }
+.fr-vote-btn { width: 100%; justify-content: center; }
+.fr-vote-btn.voted { background: var(--brand-soft); border-color: var(--brand-border); color: var(--color-text-brand); }
+
+@media (max-width: 560px) {
+  .fr-row { gap: 12px; padding: 12px; }
+  .fr-vote { width: 96px; }
+}

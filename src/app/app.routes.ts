@@ -1,12 +1,17 @@
 import { Routes } from '@angular/router';
 
 /**
- * Two top-level tabs.
+ * Three top-level tabs.
+ * Data Hub (January release preview) is lazy loaded behind the `data-hub` feature flag (see features/data-hub/data-hub.routes.ts).
  * My Domain is lazy loaded and sits behind the `my-domain` feature flag (see features/my-domain/my-domain.routes.ts).
  * Data Remediation is the Remediation Hub: overview, products → table → finding (→ records, export), the role's queue and the acceptance register.
  */
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'remediation' },
+  {
+    path: 'hub',
+    loadChildren: () => import('./features/data-hub/data-hub.routes').then((m) => m.DATA_HUB_ROUTES),
+  },
   {
     path: 'my-domain',
     loadChildren: () => import('./features/my-domain/my-domain.routes').then((m) => m.MY_DOMAIN_ROUTES),

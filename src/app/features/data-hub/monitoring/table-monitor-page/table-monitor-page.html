@@ -1,0 +1,315 @@
+<section class="stack-lg" aria-labelledby="dh-tm-heading">
+  <div>
+    <h3 id="dh-tm-heading">Data Table Monitor</h3>
+    <p class="muted small">
+      Each table's age is measured against its freshness SLA as of the last catalogue run on {{ date(now()) }} (UTC). A latest load more than
+      {{ thresholdPct }}% away from the average of the previous loads is flagged as a volume anomaly.
+    </p>
+  </div>
+
+  @if (all().length === 0) {
+    <app-state-panel kind="empty" [headingLevel]="3" title="No tables to monitor yet" message="Tables appear here once a data product's tables are registered and loaded." />
+  } @else {
+    <section aria-labelledby="dh-tm-summary">
+      <h4 id="dh-tm-summary" class="sr-only">Summary</h4>
+      <ul class="plain tile-grid">
+        <li class="tile">
+          <span class="label">Tables monitored</span>
+          <span class="big">{{ summary().total }}</span>
+          <span class="sub">{{ summary().within }} within SLA · {{ summary().dueSoon }} due soon</span>
+        </li>
+        <li class="tile" [class.alert]="summary().exceeded > 0">
+          <span class="label"><app-badge [label]="freshInfo.exceeded.label" [tone]="freshInfo.exceeded.tone" [icon]="freshInfo.exceeded.icon" /></span>
+          <span class="big">{{ summary().exceeded }}</span>
+          <span class="sub">Older than their freshness SLA</span>
+        </li>
+        <li class="tile" [class.alert]="summary().failedLoads > 0">
+          <span class="label"><app-badge label="Last load failed" tone="danger" icon="x" /></span>
+          <span class="big">{{ summary().failedLoads }}</span>
+          <span class="sub">The most recent load did not complete</span>
+        </li>
+        <li class="tile">
+          <span class="label"><app-badge label="Volume anomaly" tone="warning" icon="alert" /></span>
+          <span class="big">{{ summary().anomalies }}</span>
+          <span class="sub">Unusual row count on the latest load</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="dh-tm-list">
+      <h4 id="dh-tm-list" class="sr-only">Tables</h4>
+      <div class="toolbar">
+        <label class="field grow"
+          >Search
+          <input
+            type="search"
+            placeholder="Schema, table, data product or domain"
+            [value]="filter().search"
+            (input)="patchFilter({ search: $any($event.target).value })"
+          />
+        </label>
+        <label class="field"
+          >Domain
+          <select (change)="patchFilter({ domainId: $any($event.target).value })">
+            <option value="" [selected]="!filter().domainId">All domains</option>
+            @for (d of domains(); track d.id) {
+              <option [value]="d.id" [selected]="d.id === filter().domainId">{{ d.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="field"
+          >Last load
+          <select (change)="setLoadStatus($any($event.target).value)">
+            <option value="" [selected]="!filter().loadStatus">Any</option>
+            <option value="succeeded" [selected]="filter().loadStatus === 'succeeded'">Succeeded</option>
+            <option value="failed" [selected]="filter().loadStatus === 'failed'">Failed</option>
+          </select>
+        </label>
+        <fieldset>
+          <legend>Freshness</legend>
+          @for (s of freshOptions; track s) {
+            <button type="button" class="chip" [attr.aria-pressed]="filter().freshness.includes(s)" (click)="toggleFreshness(s)">
+              {{ freshInfo[s].label }} ({{ freshCount()[s] }})
+            </button>
+          }
+        </fieldset>
+        <button type="button" class="chip" [attr.aria-pressed]="filter().anomaliesOnly" (click)="patchFilter({ anomaliesOnly: !filter().anomaliesOnly })">
+          Volume anomalies ({{ summary().anomalies }})
+        </button>
+        <button type="button" class="chip" [attr.aria-pressed]="filter().pinnedOnly" (click)="patchFilter({ pinnedOnly: !filter().pinnedOnly })">
+          Pinned only ({{ pinnedCount() }})
+        </button>
+        @if (filtersActive()) {
+          <button type="button" class="btn small ghost" (click)="clearFilters()"><app-icon name="x" [size]="13" />Clear filters</button>
+        }
+      </div>
+
+      @if (rows().length === 0) {
+        <app-state-panel kind="no-results" [headingLevel]="4" title="No tables match" message="Change the search or filters." [compact]="true">
+          <button type="button" class="btn small" (click)="clearFilters()">Clear filters</button>
+        </app-state-panel>
+      } @else {
+        <p class="small muted" role="status" aria-live="polite">Showing {{ rows().length }} of {{ all().length }} tables</p>
+        <div class="table-wrap readable" tabindex="0" role="region" aria-label="Tables, scrolls sideways">
+          <table>
+            <caption class="sr-only">
+              Tables with their freshness against the SLA, last load and row-volume trend.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" [attr.aria-sort]="ariaSortFor('name')">
+                  <button type="button" class="sort" (click)="sortBy('name')">Table <app-icon class="dir" [name]="sortIcon('name')" [size]="12" /></button>
+                </th>
+                <th scope="col">Data product</th>
+                <th scope="col" [attr.aria-sort]="ariaSortFor('freshness')">
+                  <button type="button" class="sort" (click)="sortBy('freshness')">Freshness <app-icon class="dir" [name]="sortIcon('freshness')" [size]="12" /></button>
+                </th>
+                <th scope="col" [attr.aria-sort]="ariaSortFor('lastLoaded')">
+                  <button type="button" class="sort" (click)="sortBy('lastLoaded')">Last load <app-icon class="dir" [name]="sortIcon('lastLoaded')" [size]="12" /></button>
+                </th>
+                <th scope="col" class="num" [attr.aria-sort]="ariaSortFor('rows')">
+                  <button type="button" class="sort" (click)="sortBy('rows')">Rows <app-icon class="dir" [name]="sortIcon('rows')" [size]="12" /></button>
+                </th>
+                <th scope="col" [attr.aria-sort]="ariaSortFor('volume')">
+                  <button type="button" class="sort" (click)="sortBy('volume')">Volume trend <app-icon class="dir" [name]="sortIcon('volume')" [size]="12" /></button>
+                </th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of visible(); track r.table.id) {
+                <tr>
+                  <td>
+                    <span class="name">{{ r.fullName }}</span>
+                    <br /><span class="small muted">{{ r.domainName }}</span>
+                  </td>
+                  <td>
+                    <a [routerLink]="['/hub/data-products', r.table.productId]">{{ r.productName }}</a>
+                  </td>
+                  <td>
+                    <app-badge [label]="freshInfo[r.freshness.state].label" [tone]="freshInfo[r.freshness.state].tone" [icon]="freshInfo[r.freshness.state].icon" />
+                    <br /><span class="small muted">{{ age(r.freshness.ageHours) }} old · SLA {{ sla(r.freshness.slaHours) }}</span>
+                  </td>
+                  <td>
+                    <app-badge
+                      [label]="loadInfo[r.table.lastLoadStatus].label"
+                      [tone]="loadInfo[r.table.lastLoadStatus].tone"
+                      [icon]="loadInfo[r.table.lastLoadStatus].icon"
+                    />
+                    <br /><span class="small muted mono">{{ date(r.table.lastLoadedAt) }}</span>
+                  </td>
+                  <td class="num">{{ compact(r.table.rowCount) }}</td>
+                  <td>
+                    <span class="trend">
+                      <app-dh-volume-trend [history]="r.table.volumeHistory" [anomaly]="r.volume.anomaly" />
+                      <span class="small mono" [class.tone-danger]="r.volume.anomaly">
+                        {{ change(r.volume.changePct) }}
+                        @if (r.volume.anomaly) {
+                          <br /><app-icon name="alert" [size]="12" /> {{ r.volume.anomaly === 'drop' ? 'Drop' : 'Spike' }}
+                        }
+                      </span>
+                    </span>
+                  </td>
+                  <td>
+                    <span class="actions">
+                      @if (needsAttention(r) && isAcknowledged(r.table)) {
+                        <span class="small muted">Acknowledged</span>
+                      }
+                      <button
+                        type="button"
+                        class="btn small pin"
+                        [attr.aria-pressed]="isPinned(r.table)"
+                        [attr.aria-label]="'Pin ' + r.fullName"
+                        (click)="interactions.togglePin('table', r.table.id)"
+                      >
+                        <app-icon name="flag" [size]="14" />
+                      </button>
+                      <button type="button" class="btn small" [attr.aria-label]="'Details for ' + r.fullName" (click)="openDetails(r.table.id)">
+                        <app-icon name="eye" [size]="14" />Details
+                      </button>
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (rows().length > pageSize) {
+          <app-pagination [page]="page()" [pageSize]="pageSize" [total]="rows().length" (pageChange)="page.set($event)" />
+        }
+      }
+    </section>
+  }
+</section>
+
+@if (selected(); as d) {
+  <app-dh-monitor-sheet eyebrow="Table" [heading]="d.row.fullName" (closed)="closeDetails()">
+    <div class="row">
+      <app-badge [label]="freshInfo[d.row.freshness.state].label" [tone]="freshInfo[d.row.freshness.state].tone" [icon]="freshInfo[d.row.freshness.state].icon" />
+      <app-badge
+        [label]="'Last load ' + loadInfo[d.row.table.lastLoadStatus].label.toLowerCase()"
+        [tone]="loadInfo[d.row.table.lastLoadStatus].tone"
+        [icon]="loadInfo[d.row.table.lastLoadStatus].icon"
+      />
+      @if (isSubscribed(d.row.table)) {
+        <app-badge label="Subscribed (simulated)" tone="info" icon="check" />
+      }
+      @if (isPinned(d.row.table)) {
+        <app-badge label="Pinned" tone="accent" icon="flag" />
+      }
+    </div>
+
+    @if (d.row.freshness.state === 'exceeded') {
+      <div class="callout danger" role="note">
+        <app-icon name="alert" [size]="16" />
+        <p>
+          Last loaded {{ age(d.row.freshness.ageHours) }} ago, {{ age(d.row.freshness.overdueHours) }} past its {{ sla(d.row.freshness.slaHours) }} freshness SLA.
+        </p>
+      </div>
+    } @else if (d.row.freshness.state === 'due-soon') {
+      <div class="callout warning" role="note">
+        <app-icon name="clock" [size]="16" />
+        <p>Last loaded {{ age(d.row.freshness.ageHours) }} ago: close to its {{ sla(d.row.freshness.slaHours) }} freshness SLA.</p>
+      </div>
+    }
+
+    <section class="stack" aria-labelledby="dh-tm-d-overview">
+      <h4 id="dh-tm-d-overview">Overview</h4>
+      <dl class="kv-grid">
+        <div class="kv">
+          <dt>Data product</dt>
+          <dd><a [routerLink]="['/hub/data-products', d.row.table.productId]">{{ d.row.productName }}</a></dd>
+        </div>
+        <div class="kv"><dt>Domain</dt><dd>{{ d.row.domainName }}</dd></div>
+        <div class="kv"><dt>Schema</dt><dd class="name">{{ d.row.table.schema }}</dd></div>
+        <div class="kv"><dt>Rows</dt><dd class="mono">{{ full(d.row.table.rowCount) }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="stack" aria-labelledby="dh-tm-d-fresh">
+      <h4 id="dh-tm-d-fresh">Freshness</h4>
+      <dl class="kv-grid">
+        <div class="kv"><dt>Freshness SLA</dt><dd>{{ sla(d.row.freshness.slaHours) }}</dd></div>
+        <div class="kv"><dt>Age</dt><dd>{{ age(d.row.freshness.ageHours) }}</dd></div>
+        <div class="kv"><dt>Last loaded</dt><dd>{{ date(d.row.table.lastLoadedAt) }}</dd></div>
+        <div class="kv"><dt>Last load status</dt><dd>{{ loadInfo[d.row.table.lastLoadStatus].label }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="stack" aria-labelledby="dh-tm-d-volume">
+      <h4 id="dh-tm-d-volume">Volume</h4>
+      <app-dh-volume-trend [history]="d.row.table.volumeHistory" [anomaly]="d.row.volume.anomaly" [width]="400" [height]="64" />
+      <dl class="kv-grid">
+        <div class="kv"><dt>Latest load</dt><dd class="mono">{{ d.row.volume.latest === null ? '—' : full(d.row.volume.latest) }}</dd></div>
+        <div class="kv"><dt>Average before</dt><dd class="mono">{{ d.row.volume.baseline === null ? '—' : full(d.row.volume.baseline) }}</dd></div>
+        <div class="kv"><dt>Change</dt><dd class="mono">{{ change(d.row.volume.changePct) }}</dd></div>
+      </dl>
+      @if (d.row.volume.anomaly) {
+        <p class="hint warn">
+          <app-icon name="alert" [size]="14" />Unusual {{ d.row.volume.anomaly === 'drop' ? 'drop' : 'spike' }}: the latest load is more than {{ thresholdPct }}% from the
+          average.
+        </p>
+      }
+      <details>
+        <summary>Rows per load</summary>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">
+              Rows loaded in each of the last
+              {{ d.loads.length }}
+              loads, newest first
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Load</th>
+                <th scope="col" class="num">Rows</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (l of d.loads; track l.index) {
+                <tr>
+                  <td>{{ l.latest ? 'Latest' : 'Load ' + l.index + ' of ' + d.loads.length }}</td>
+                  <td class="num">{{ full(l.rows) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section class="stack" aria-labelledby="dh-tm-d-pipelines">
+      <h4 id="dh-tm-d-pipelines">Loaded by</h4>
+      @if (d.pipelines.length) {
+        <ul class="plain runs">
+          @for (p of d.pipelines; track p.id) {
+            <li>
+              <span class="name">{{ p.name }}</span> <span class="small muted">· {{ p.schedule }}</span>
+            </li>
+          }
+        </ul>
+        <a class="small" routerLink="/hub/monitoring/pipelines">Open the Pipeline Monitor</a>
+      } @else {
+        <p class="muted">No registered pipeline loads this table.</p>
+      }
+    </section>
+
+    <section class="stack" aria-labelledby="dh-tm-d-actions">
+      <h4 id="dh-tm-d-actions">Actions</h4>
+      <p class="hint"><app-icon name="info" [size]="14" />Simulated: kept in this browser only. No alert is sent and no table is changed.</p>
+      <div class="sheet-actions">
+        <button type="button" class="btn small" [attr.aria-pressed]="isSubscribed(d.row.table)" (click)="interactions.toggleSubscription('table', d.row.table.id)">
+          <app-icon [name]="isSubscribed(d.row.table) ? 'check' : 'flag'" [size]="14" />Subscribe to alerts
+        </button>
+        <button type="button" class="btn small pin" [attr.aria-pressed]="isPinned(d.row.table)" (click)="interactions.togglePin('table', d.row.table.id)">
+          <app-icon name="flag" [size]="14" />Pin
+        </button>
+        @if (needsAttention(d.row)) {
+          <button type="button" class="btn small" [disabled]="isAcknowledged(d.row.table)" (click)="acknowledge(d.row.table)">
+            <app-icon name="check" [size]="14" />{{ isAcknowledged(d.row.table) ? 'Alert acknowledged' : 'Acknowledge alert' }}
+          </button>
+        }
+      </div>
+    </section>
+  </app-dh-monitor-sheet>
+}

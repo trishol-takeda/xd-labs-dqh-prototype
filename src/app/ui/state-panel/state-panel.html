@@ -9,7 +9,17 @@
 } @else {
   <div class="panel" [class.compact]="compact()" [attr.role]="live()">
     <span class="glyph" [class.danger]="kind() === 'error'"><app-icon [name]="icon()" [size]="compact() ? 20 : 28" /></span>
-    <h2>{{ title() }}</h2>
+    @switch (headingLevel()) {
+      @case (3) {
+        <h3 class="title">{{ title() }}</h3>
+      }
+      @case (4) {
+        <h4 class="title">{{ title() }}</h4>
+      }
+      @default {
+        <h2 class="title">{{ title() }}</h2>
+      }
+    }
     @if (message()) {
       <p>{{ message() }}</p>
     }

@@ -1,0 +1,18 @@
+<span class="label small muted"><app-icon [name]="icon()" [size]="12" />{{ label() }}</span>
+<span class="name" [attr.title]="name()">
+  @if (name(); as n) {
+    @if (link(); as commands) {
+      <a [routerLink]="commands">{{ n }}</a>
+    } @else {
+      <span class="strong">{{ n }}</span>
+    }
+    @if (note(); as text) {
+      <span class="small muted note">{{ text }}</span>
+    }
+  } @else {
+    <span class="muted">{{ empty }}</span>
+  }
+</span>
+@if (score() !== null) {
+  <span class="score mono" [class]="'score mono ' + toneClass()">{{ scoreText() }}</span>
+}

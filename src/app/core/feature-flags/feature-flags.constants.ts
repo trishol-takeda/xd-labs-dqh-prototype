@@ -1,6 +1,11 @@
-export type FeatureFlagName = 'my-domain';
+export type FeatureFlagName = 'my-domain' | 'data-hub' | 'feature-requests';
 
-export const FEATURE_FLAG_DEFAULTS: Readonly<Record<FeatureFlagName, boolean>> = { 'my-domain': true };
+export const FEATURE_FLAG_DEFAULTS: Readonly<Record<FeatureFlagName, boolean>> = {
+  'my-domain': true,
+  'data-hub': true,
+  /** Feature requests v1 (Data Hub). On for the preview; switch off with #/hub?ff=feature-requests:off */
+  'feature-requests': true,
+};
 
 export const FEATURE_FLAG_STORAGE_KEY = 'dqh.feature-flags.v1';
 

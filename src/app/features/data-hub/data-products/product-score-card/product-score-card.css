@@ -1,0 +1,19 @@
+:host { display: block; }
+.score-card {
+  display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-top-width: 4px;
+  border-radius: var(--border-radius-lg); background: var(--surface);
+}
+.strip-success { border-top-color: var(--ok); }
+.strip-warning { border-top-color: var(--warning-line); }
+.strip-danger { border-top-color: var(--danger-line); }
+.strip-neutral { border-top-color: var(--line-strong); }
+.score-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.big { font-size: 2.25rem; line-height: 2.75rem; font-weight: var(--prim-typography-weight-semibold); font-variant-numeric: tabular-nums; }
+.big.unscored { font-size: 1.5rem; line-height: 2rem; color: var(--ink-2); }
+.tallies { display: grid; gap: 6px; padding: 12px; border-radius: var(--border-radius-md); background: var(--bg); }
+.tallies > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 20px; }
+.tallies dt { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 0.88rem; }
+.tallies dd { margin: 0; font-weight: var(--prim-typography-weight-semibold); font-variant-numeric: tabular-nums; }
+.tallies .total { border-top: 1px solid var(--line); padding-top: 6px; }
+.facts { display: grid; gap: 10px; }
+.facts dd { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; }

@@ -1,0 +1,24 @@
+<div class="dh-toasts">
+  <div class="dh-toast-group" role="alert" aria-atomic="false">
+    @for (toast of errors(); track toast.id) {
+      <div class="dh-toast error" data-testid="dh-toast">
+        <app-icon name="alert" [size]="16" />
+        <span class="dh-toast-text">{{ toast.text }}</span>
+        <button type="button" class="btn ghost small dh-toast-close" aria-label="Dismiss" (click)="toasts.dismiss(toast.id)">
+          <app-icon name="x" [size]="14" />
+        </button>
+      </div>
+    }
+  </div>
+  <div class="dh-toast-group" role="status" aria-live="polite" aria-atomic="false">
+    @for (toast of successes(); track toast.id) {
+      <div class="dh-toast success" data-testid="dh-toast">
+        <app-icon name="check" [size]="16" />
+        <span class="dh-toast-text">{{ toast.text }}</span>
+        <button type="button" class="btn ghost small dh-toast-close" aria-label="Dismiss" (click)="toasts.dismiss(toast.id)">
+          <app-icon name="x" [size]="14" />
+        </button>
+      </div>
+    }
+  </div>
+</div>

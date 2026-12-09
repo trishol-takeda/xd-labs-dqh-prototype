@@ -1,0 +1,40 @@
+@let s = summary();
+<section class="card panel" [id]="panelId()" [attr.aria-labelledby]="headingId()" data-testid="dh-domain-panel">
+  <div class="card-head">
+    <div>
+      <h3 [id]="headingId()">{{ s.domain.name }} data products</h3>
+      <p class="small muted" role="status">{{ countText() }}</p>
+    </div>
+    <button type="button" class="btn small ghost" (click)="closed.emit()">
+      <app-icon name="x" [size]="14" />Close<span class="sr-only"> {{ s.domain.name }} data products</span>
+    </button>
+  </div>
+
+  <div class="filters">
+    <div class="chips" role="group" aria-label="Filter by sub-domain">
+      <button type="button" class="chip" [attr.aria-pressed]="subDomain() === all" (click)="subDomain.set(all)">All sub-domains</button>
+      @for (sub of subDomains(); track sub.name) {
+        <button type="button" class="chip" [attr.aria-pressed]="subDomain() === sub.name" (click)="subDomain.set(sub.name)">
+          {{ sub.name }}
+          <span class="mono" [class]="subDomain() === sub.name ? 'mono' : 'mono chip-score tone-' + sub.band.tone">{{ sub.scoreText }}</span>
+          <span class="sr-only">, {{ sub.band.label }}</span>
+        </button>
+      }
+    </div>
+    <label class="search">
+      <span class="sr-only">Search {{ s.domain.name }} data products</span>
+      <app-icon name="search" [size]="14" />
+      <input type="search" placeholder="Search name or trustee" [value]="query()" (input)="onSearch($event)" />
+    </label>
+  </div>
+
+  @if (rows().length) {
+    <app-dh-product-table [rows]="rows()" [caption]="caption()" />
+  } @else {
+    <div class="empty" role="status">
+      <app-icon name="search" [size]="20" />
+      <p><strong>No data products match.</strong> Try another sub-domain or clear the search.</p>
+      <button type="button" class="btn small" (click)="clearFilters()">Clear filters</button>
+    </div>
+  }
+</section>
