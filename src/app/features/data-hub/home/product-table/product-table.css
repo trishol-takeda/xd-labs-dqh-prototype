@@ -1,0 +1,12 @@
+:host { display: block; }
+table { min-width: 900px; }
+.sort { display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; padding: 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; }
+.sort:hover { color: var(--ink); }
+th[aria-sort] { color: var(--ink); }
+th.num .sort { justify-content: flex-end; }
+.name-cell { text-align: left; font-size: inherit; text-transform: none; letter-spacing: normal; color: inherit; background: none; padding: 12px 14px; border-bottom: 1px solid var(--line); white-space: normal; vertical-align: top; }
+.name-cell a { font-weight: 600; margin-right: 6px; }
+.score-cell { display: grid; grid-template-columns: auto auto; gap: 4px 8px; align-items: center; justify-content: start; }
+.score-cell .bar { grid-column: 1 / -1; width: 140px; }
+.strong { font-weight: 600; }
+tbody tr:last-child .name-cell { border-bottom: 0; }

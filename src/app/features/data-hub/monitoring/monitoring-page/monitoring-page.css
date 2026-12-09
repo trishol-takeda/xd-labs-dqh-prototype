@@ -1,0 +1,14 @@
+:host { display: block; }
+.subnav { border-bottom: 1px solid var(--line); }
+.subnav ul { display: flex; flex-wrap: wrap; gap: 4px; }
+.subnav a {
+  display: inline-block;
+  padding: 10px 14px;
+  margin-bottom: -1px;
+  border-bottom: 3px solid transparent;
+  color: var(--ink-2);
+  font-weight: var(--prim-typography-weight-semibold);
+  text-decoration: none;
+}
+.subnav a:hover { color: var(--ink); background: var(--hover); }
+.subnav a.active { color: var(--ink); border-bottom-color: var(--brand); }

@@ -1,0 +1,35 @@
+:host { display: block; min-width: 0; }
+.answer { display: grid; gap: 10px; }
+.answer-text { margin: 0; line-height: 1.55; color: var(--ink); }
+.answer-text strong { font-weight: 600; }
+.answer-card { display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--border-radius-lg); background: var(--surface-2); }
+.answer-card h3 { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--ink); }
+.scores, .items { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.score-row { display: grid; grid-template-columns: minmax(0, 9rem) 1fr auto; gap: 10px; align-items: center; font-size: 0.85rem; }
+.score-label { min-width: 0; overflow-wrap: anywhere; color: var(--ink-2); }
+.score-note { display: block; font-size: 0.75rem; color: var(--muted); }
+.score-value { font-weight: 600; color: var(--ink); text-align: right; }
+.bar { height: 8px; border-radius: 999px; background: var(--color-background-surface-raised); overflow: hidden; }
+.fill { display: block; height: 100%; border-radius: 999px; background: var(--muted); }
+.fill.danger { background: var(--color-border-error-strong); }
+.fill.warning { background: var(--warning-line); }
+.fill.success { background: var(--ok); }
+.item { display: flex; gap: 10px; align-items: flex-start; font-size: 0.85rem; }
+.dot { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 999px; background: var(--muted); }
+.dot.danger { background: var(--color-border-error-strong); }
+.dot.warning { background: var(--warning-line); }
+.dot.success { background: var(--ok); }
+.item-body { display: grid; gap: 2px; min-width: 0; }
+.item-label { font-weight: 600; color: var(--ink); }
+a.item-label, .score-label a { color: var(--link); }
+.item-detail { color: var(--ink-2); overflow-wrap: anywhere; }
+.answer-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.answer-links .btn { text-decoration: none; }
+.answer-suggestions { display: grid; gap: 6px; }
+.suggestion {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 36px;
+  padding: 6px 10px; text-align: left; font: inherit; font-size: 0.85rem; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--border-radius-md); cursor: pointer;
+}
+.suggestion:hover { background: var(--hover); }
+.answer-sources { display: flex; gap: 6px; align-items: flex-start; margin: 0; font-size: 0.75rem; color: var(--muted); }

@@ -1,0 +1,11 @@
+:host { display: block; }
+.panel { display: grid; gap: 14px; }
+.card-head { margin-bottom: 0; align-items: flex-start; }
+.card-head p { margin: 2px 0 0; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; }
+.chip-score { font-weight: 600; }
+.search { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.search input { min-width: 220px; }
+.empty p { margin: 0; }

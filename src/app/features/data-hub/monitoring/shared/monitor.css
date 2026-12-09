@@ -1,0 +1,34 @@
+/* Shared by the Pipeline Monitor and the Data Table Monitor. */
+:host { display: grid; gap: 20px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 14px; }
+.toolbar .grow { flex: 1 1 220px; }
+.toolbar fieldset { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.toolbar fieldset legend { width: 100%; }
+.tile .big { font-variant-numeric: tabular-nums; }
+.tile .sub { font-size: 0.85rem; color: var(--muted); }
+.tile.alert { border-color: var(--danger-line); }
+th .sort {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  font: inherit;
+  color: inherit;
+}
+th .sort:focus-visible { outline: 2px solid var(--color-border-neutral-focus); outline-offset: 2px; border-radius: var(--border-radius-sm); }
+th .sort .dir { opacity: 0.4; }
+th[aria-sort='ascending'] .sort .dir, th[aria-sort='descending'] .sort .dir { opacity: 1; }
+th.icon-col, td.icon-col { width: 44px; padding-left: 8px; padding-right: 0; }
+.expander .chev { transition: transform 0.15s var(--ease-in-out); }
+.expander[aria-expanded='true'] .chev { transform: rotate(90deg); }
+tr.expanded > td { background: var(--surface-2); }
+tr.expanded:hover { background: transparent; }
+.actions { display: flex; gap: 4px; justify-content: flex-end; flex-wrap: nowrap; }
+.pin[aria-pressed='true'] { color: var(--color-text-brand); border-color: var(--brand-border); background: var(--brand-soft); }
+.name { font-family: var(--mono); font-size: 0.86rem; overflow-wrap: anywhere; }
+.simulated { display: inline-flex; gap: 6px; align-items: center; }
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.runs { display: grid; gap: 2px; }

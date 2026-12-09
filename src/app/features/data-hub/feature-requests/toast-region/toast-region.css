@@ -1,0 +1,30 @@
+.dh-toasts {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  display: grid;
+  gap: 8px;
+  width: min(380px, calc(100% - 32px));
+  pointer-events: none;
+}
+.dh-toast-group { display: grid; gap: 8px; }
+.dh-toast {
+  pointer-events: auto;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 8px 10px 14px;
+  border-radius: var(--border-radius-lg);
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-elevation-3, var(--shadow));
+}
+.dh-toast.success { border-left-color: var(--success-line); }
+.dh-toast.success app-icon { color: var(--success-fg); }
+.dh-toast.error { border-left-color: var(--danger-line); }
+.dh-toast.error app-icon { color: var(--danger-fg); }
+.dh-toast-text { flex: 1; min-width: 0; }
+.dh-toast-close { min-width: 32px; justify-content: center; }

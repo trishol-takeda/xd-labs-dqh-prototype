@@ -1,0 +1,16 @@
+<article class="dim" [attr.data-testid]="'dh-dimension-' + summary().dimension">
+  <div class="row between">
+    <h3>{{ summary().dimension }}</h3>
+    <span [class]="'value tone-' + band().tone">
+      @if (summary().score !== null) {
+        <app-icon [name]="band().icon" [size]="13" />
+      }
+      {{ score() }}
+      @if (summary().score !== null) {
+        <span class="sr-only">, {{ band().label }}</span>
+      }
+    </span>
+  </div>
+  <div class="bar" aria-hidden="true"><span [class]="'fill fill-' + band().tone" [style.width]="width()"></span></div>
+  <p class="small muted">{{ detail() }}</p>
+</article>

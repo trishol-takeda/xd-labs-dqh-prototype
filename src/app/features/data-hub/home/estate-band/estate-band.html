@@ -1,0 +1,45 @@
+@let s = summary();
+<section class="card band" aria-labelledby="dh-estate-score-title" data-testid="dh-estate-band">
+  <div class="score-panel" [class]="'score-panel ' + band().tone">
+    <h3 id="dh-estate-score-title">Overall data quality score</h3>
+    <p class="hero mono" [class]="'hero mono tone-' + band().tone" data-testid="dh-estate-score">{{ scoreText() }}</p>
+    <div class="row">
+      <app-badge [label]="band().label" [tone]="band().tone" [icon]="band().icon" />
+      @if (s.rollup; as rollup) {
+        @if (rollup.delta !== null) {
+          <span class="small"><app-dh-delta [delta]="rollup.delta" />&ngsp;<span class="muted">since the previous run</span></span>
+        }
+      } @else {
+        <span class="small muted">No data product is scored yet</span>
+      }
+    </div>
+    <p class="small muted">
+      {{ rules() }} run · {{ s.rollup?.scored ?? 0 }} of {{ productCount() }} data products scored
+    </p>
+  </div>
+
+  <div class="facts">
+    <section class="fact-group" aria-labelledby="dh-estate-products-title">
+      <h4 id="dh-estate-products-title">Data product</h4>
+      <app-dh-extreme-row
+        kind="lowest"
+        [name]="s.lowestProduct?.product?.name ?? null"
+        [score]="s.lowestProduct?.score ?? null"
+        [note]="domainOf(s.lowestProduct?.product?.domainId)"
+        [link]="s.lowestProduct ? ['/hub/data-products', s.lowestProduct.product.id] : null"
+      />
+      <app-dh-extreme-row
+        kind="highest"
+        [name]="s.highestProduct?.product?.name ?? null"
+        [score]="s.highestProduct?.score ?? null"
+        [note]="domainOf(s.highestProduct?.product?.domainId)"
+        [link]="s.highestProduct ? ['/hub/data-products', s.highestProduct.product.id] : null"
+      />
+    </section>
+    <section class="fact-group" aria-labelledby="dh-estate-dimensions-title">
+      <h4 id="dh-estate-dimensions-title">Dimension</h4>
+      <app-dh-extreme-row kind="lowest" [name]="s.lowestDimension?.dimension ?? null" [score]="s.lowestDimension?.score ?? null" />
+      <app-dh-extreme-row kind="highest" [name]="s.highestDimension?.dimension ?? null" [score]="s.highestDimension?.score ?? null" />
+    </section>
+  </div>
+</section>

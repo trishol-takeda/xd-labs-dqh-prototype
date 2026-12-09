@@ -1,0 +1,52 @@
+<section class="stack-lg" aria-labelledby="dh-home-title">
+  <header class="page-head">
+    <div class="stack intro">
+      <h2 id="dh-home-title">Estate overview</h2>
+      <p class="muted">How data quality is doing across every domain, and which domain needs a look first.</p>
+      <app-dh-score-help />
+    </div>
+    <p class="small muted latest">
+      @if (lastRun(); as run) {
+        <span>Latest run {{ run }}</span>
+      }
+      <app-origin-tag kind="synthetic" [short]="true" />
+    </p>
+  </header>
+
+  @if (!hasProducts()) {
+    <section class="card">
+      <app-state-panel
+        kind="empty"
+        title="No data products to show yet"
+        message="Once data products are onboarded and their rules have run, the estate score and every domain appear here."
+      />
+    </section>
+  } @else {
+    <app-dh-estate-band [summary]="estate()" [domainNames]="domainNames()" [productCount]="store.products().length" />
+  }
+</section>
+
+@if (hasProducts()) {
+  <section class="stack" aria-labelledby="dh-home-domains-title">
+    <div class="row between">
+      <h2 id="dh-home-domains-title">Domains</h2>
+      <p class="small muted">Weakest first. Show a domain's data products to sort and filter them.</p>
+    </div>
+    <ul class="plain domain-grid" data-testid="dh-domain-cards">
+      @for (d of domains(); track d.domain.id) {
+        <li>
+          <app-dh-domain-card
+            [summary]="d"
+            [open]="openDomain()?.domain?.id === d.domain.id"
+            [panelId]="panelId"
+            (toggled)="toggle(d.domain.id)"
+            (ask)="ask(d)"
+          />
+        </li>
+      }
+    </ul>
+    @if (openDomain(); as open) {
+      <app-dh-domain-panel [summary]="open" [panelId]="panelId" (closed)="close()" />
+    }
+  </section>
+}

@@ -1,0 +1,18 @@
+<section class="stack-lg" aria-labelledby="dh-monitoring-heading">
+  <header class="page-head">
+    <div>
+      <h2 id="dh-monitoring-heading">Monitoring</h2>
+      <p class="muted">Pipeline runs and table loads across the estate, checked against their schedules and freshness targets.</p>
+    </div>
+  </header>
+  <nav class="subnav" aria-label="Monitoring sections">
+    <ul class="plain">
+      @for (tab of tabs; track tab.route) {
+        <li>
+          <a [routerLink]="tab.route" routerLinkActive="active" ariaCurrentWhenActive="page">{{ tab.label }}</a>
+        </li>
+      }
+    </ul>
+  </nav>
+  <router-outlet />
+</section>

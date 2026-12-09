@@ -1,0 +1,102 @@
+<aside class="assistant" aria-labelledby="dh-assistant-title" data-testid="dh-assistant-panel">
+  <header class="assistant-head">
+    <span class="avatar" aria-hidden="true"><app-icon name="spark" [size]="16" /></span>
+    <div class="assistant-title">
+      <h2 id="dh-assistant-title">Ask Data Hub</h2>
+      <span class="badge accent">Simulated preview</span>
+    </div>
+    @if (!isEmpty()) {
+      <button type="button" class="btn ghost small" data-testid="dh-assistant-clear" (click)="clear()">New question</button>
+    }
+    <button type="button" class="btn ghost small icon-btn" aria-label="Close Ask Data Hub" data-testid="dh-assistant-close" (click)="close()">
+      <app-icon name="x" [size]="16" />
+    </button>
+  </header>
+
+  <p class="callout info preview-note">
+    <app-icon name="info" [size]="16" />
+    <span>No AI service is connected. Answers are worked out in your browser from the synthetic Data Hub estate, by simple keyword matching.</span>
+  </p>
+
+  <div #scroller class="assistant-body">
+    <div class="conversation" role="region" aria-label="Conversation" data-testid="dh-assistant-conversation">
+      @if (isEmpty()) {
+        <div class="turn">
+          <span class="avatar" aria-hidden="true"><app-icon name="spark" [size]="14" /></span>
+          <div class="turn-body">
+            <p class="greeting">
+              Hello. I can find the lowest-scoring data products, a domain’s score, failing pipelines, stale tables and maturity gaps. Ask
+              anything about the latest run, or pick one to start.
+            </p>
+            <div class="starters" role="group" aria-label="Suggested questions" data-testid="dh-assistant-suggestions">
+              @for (q of suggestions; track q) {
+                <button type="button" class="suggestion" (click)="ask(q)">
+                  <span>{{ q }}</span><app-icon name="chevron" [size]="14" />
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      @for (message of messages(); track message.id) {
+        @if (message.role === 'user') {
+          <p class="question" data-testid="dh-assistant-question"><span class="sr-only">You asked: </span>{{ message.text }}</p>
+        } @else {
+          <div class="turn">
+            <span class="avatar" aria-hidden="true"><app-icon name="spark" [size]="14" /></span>
+            <div class="turn-body">
+              @switch (message.status) {
+                @case ('pending') {
+                  <div class="working" data-testid="dh-assistant-working">
+                    <span class="pulse" aria-hidden="true"></span>
+                    <p>{{ message.workingLabel }}</p>
+                  </div>
+                  <div class="stack" aria-hidden="true">
+                    @for (w of skeletonWidths; track w) {
+                      <app-skeleton variant="text" size="sm" [width]="w" />
+                    }
+                  </div>
+                }
+                @case ('answered') {
+                  <app-dh-assistant-answer data-testid="dh-assistant-answer" [answer]="message.answer" (question)="ask($event)" />
+                }
+                @case ('stopped') {
+                  <p class="muted stopped">Stopped. Ask again when you are ready.</p>
+                }
+              }
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <span class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{ announcement() }}</span>
+
+  <form class="composer" (submit)="send($event)">
+    <div class="composer-row">
+      <label class="sr-only" for="dh-assistant-input">Ask about your data</label>
+      <textarea
+        #input
+        id="dh-assistant-input"
+        rows="2"
+        placeholder="Ask about your data…"
+        data-testid="dh-assistant-input"
+        [value]="draft()"
+        (input)="onDraft($event)"
+        (keydown.enter)="onEnter($event)"
+      ></textarea>
+      @if (pending()) {
+        <button type="button" class="btn small" data-testid="dh-assistant-stop" (click)="stop()">Stop</button>
+      } @else {
+        <button type="submit" class="btn primary small" data-testid="dh-assistant-send" [disabled]="draft().trim() === ''">
+          Send<app-icon name="arrow-right" [size]="14" />
+        </button>
+      }
+    </div>
+    <p class="footnote">
+      Simulated answers from synthetic data{{ runLabel() ? ' · latest run ' + runLabel() : '' }}. Check the linked screens before acting.
+    </p>
+  </form>
+</aside>

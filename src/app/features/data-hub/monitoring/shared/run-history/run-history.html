@@ -1,0 +1,27 @@
+@if (runs().length) {
+  <div class="table-wrap">
+    <table>
+      <caption>{{ caption() }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Started</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="num">Duration</th>
+          <th scope="col">Message</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (run of runs(); track run.id) {
+          <tr>
+            <td class="mono">{{ date(run.startedAt) }}</td>
+            <td><app-badge [label]="info[run.status].label" [tone]="info[run.status].tone" [icon]="info[run.status].icon" /></td>
+            <td class="num">{{ minutes(run.durationMinutes) }}</td>
+            <td>{{ run.message ?? '—' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <p class="muted">No runs recorded yet.</p>
+}

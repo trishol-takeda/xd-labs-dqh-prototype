@@ -1,0 +1,74 @@
+<dialog
+  #dlg
+  class="dh-fr-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="dh-request-feature-title-heading"
+  aria-describedby="dh-request-feature-identity"
+  data-testid="dh-request-feature-dialog"
+  (cancel)="onCancel($event)"
+  (keydown)="onKeydown($event)"
+>
+  <form class="dh-fr-dialog-in" novalidate (submit)="submit($event)">
+    <div class="dh-fr-dialog-head">
+      <h3 id="dh-request-feature-title-heading">{{ copy.dialogTitle }}</h3>
+      <button type="button" class="btn ghost small dh-fr-x" aria-label="Close" data-testid="dh-request-feature-close" (click)="cancel()">
+        <app-icon name="x" [size]="16" />
+      </button>
+    </div>
+
+    <label class="field" for="dh-request-feature-title">
+      <span>{{ copy.titleLabel }} <span aria-hidden="true">*</span></span>
+      <input
+        #titleInput
+        id="dh-request-feature-title"
+        type="text"
+        autocomplete="off"
+        data-testid="dh-request-feature-title"
+        required
+        [value]="title()"
+        [attr.aria-invalid]="errors().title ? 'true' : null"
+        [attr.aria-describedby]="errors().title ? 'dh-request-feature-title-error' : null"
+        (input)="onInput('title', $event)"
+      />
+    </label>
+    @if (errors().title) {
+      <p class="error-text dh-fr-field-error" id="dh-request-feature-title-error">{{ errors().title }}</p>
+    }
+
+    <label class="field" for="dh-request-feature-summary">
+      <span>{{ copy.summaryLabel }} <span aria-hidden="true">*</span></span>
+      <textarea
+        #summaryInput
+        id="dh-request-feature-summary"
+        rows="7"
+        data-testid="dh-request-feature-summary"
+        required
+        [value]="summary()"
+        [attr.aria-invalid]="errors().summary ? 'true' : null"
+        [attr.aria-describedby]="errors().summary ? 'dh-request-feature-summary-error dh-request-feature-summary-help' : 'dh-request-feature-summary-help'"
+        (input)="onInput('summary', $event)"
+      ></textarea>
+    </label>
+    @if (errors().summary) {
+      <p class="error-text dh-fr-field-error" id="dh-request-feature-summary-error">{{ errors().summary }}</p>
+    }
+    <div class="dh-fr-help">
+      <p class="hint" id="dh-request-feature-summary-help">{{ copy.summaryHelp }}</p>
+      <p class="hint" id="dh-request-feature-identity">{{ copy.identityHelp }}</p>
+    </div>
+
+    @if (submitError()) {
+      <p class="callout danger" role="alert" data-testid="dh-request-feature-submit-error">
+        <app-icon name="alert" [size]="16" /><span>{{ copy.submitError }}</span>
+      </p>
+    }
+
+    <div class="dh-fr-dialog-foot">
+      <button type="button" class="btn" data-testid="dh-request-feature-cancel" (click)="cancel()">{{ copy.cancel }}</button>
+      <button type="submit" class="btn primary" data-testid="dh-request-feature-add" [disabled]="saving()" [attr.aria-busy]="saving() ? 'true' : null">
+        {{ copy.add }}
+      </button>
+    </div>
+  </form>
+</dialog>

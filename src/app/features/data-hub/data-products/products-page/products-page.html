@@ -1,0 +1,139 @@
+<section class="stack-lg" aria-labelledby="dh-products-title">
+  <header class="page-head">
+    <div>
+      <h2 id="dh-products-title">Data Products</h2>
+      <p class="muted">Find a data product, see how its data scores against its quality rules, and open it for the detail.</p>
+    </div>
+    @if (lastRun(); as at) {
+      <p class="small muted last-run"><app-icon name="clock" [size]="14" />Last run {{ at }}</p>
+    }
+  </header>
+
+  @if (all().length === 0) {
+    <app-state-panel kind="empty" title="No data products yet" message="Data products appear here once they are published to the Data Hub." />
+  } @else {
+    <div class="domain-grid" role="group" aria-label="Filter data products by domain">
+      @for (card of cards(); track card.id) {
+        <button
+          type="button"
+          class="domain-card"
+          [attr.aria-pressed]="filter().domainId === card.id"
+          [attr.data-testid]="'dh-domain-card-' + (card.id || 'all')"
+          (click)="chooseDomain(card.id)"
+        >
+          <span class="domain-name">{{ card.name }}</span>
+          <span class="small muted">{{ card.count }} {{ card.count === 1 ? 'product' : 'products' }}</span>
+          <span class="small">Mean score <strong>{{ scoreLabel(card.score, 'none yet') }}</strong></span>
+        </button>
+      }
+    </div>
+
+    <section class="card" aria-labelledby="dh-catalogue-title">
+      <div class="card-head">
+        <h3 id="dh-catalogue-title">{{ selectedDomainName() }}</h3>
+        <p class="small" role="status" aria-live="polite" aria-atomic="true">{{ resultsLabel() }}</p>
+      </div>
+
+      <div class="toolbar">
+        <label class="field grow">
+          Search
+          <span class="search">
+            <app-icon name="search" [size]="15" />
+            <input
+              type="search"
+              placeholder="Product, domain, sub-domain or trustee"
+              [value]="filter().search"
+              (input)="patch({ search: $any($event.target).value })"
+              data-testid="dh-products-search"
+            />
+          </span>
+        </label>
+        <label class="field">
+          Sub-domain
+          <select (change)="patch({ subDomain: $any($event.target).value })" data-testid="dh-products-subdomain">
+            <option value="" [selected]="!filter().subDomain">All sub-domains</option>
+            @for (s of subDomains(); track s) {
+              <option [value]="s" [selected]="s === filter().subDomain">{{ s }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          Quality score
+          <select (change)="chooseBand($any($event.target).value)" data-testid="dh-products-band">
+            <option value="" [selected]="!filter().band">Any score</option>
+            @for (b of bands; track b) {
+              <option [value]="b" [selected]="b === filter().band">
+                {{ b === 'unscored' ? bandInfo[b].label : bandInfo[b].label + ' (' + bandInfo[b].range + ')' }}
+              </option>
+            }
+          </select>
+        </label>
+        @if (filtered()) {
+          <button type="button" class="btn small ghost" (click)="clear()" data-testid="dh-products-clear">
+            <app-icon name="x" [size]="13" />Clear all filters
+          </button>
+        }
+      </div>
+
+      @if (rows().length === 0) {
+        <app-state-panel
+          kind="no-results"
+          title="No data products match your filters"
+          message="Change the search or filters to see more products."
+          [compact]="true"
+        >
+          <button type="button" class="btn small" (click)="clear()">Clear all filters</button>
+        </app-state-panel>
+      } @else {
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Data products table, scrolls sideways">
+          <table data-testid="dh-products-table">
+            <caption class="sr-only">Data products in {{ selectedDomainName() }}, page {{ currentPage() }}</caption>
+            <thead>
+              <tr>
+                <th scope="col" [attr.aria-sort]="ariaSort(sort(), 'name')">
+                  <app-dh-sort-button label="Data product" [state]="ariaSort(sort(), 'name')" (sortRequest)="sortBy('name')" />
+                </th>
+                <th scope="col" [attr.aria-sort]="ariaSort(sort(), 'domain')">
+                  <app-dh-sort-button label="Domain" [state]="ariaSort(sort(), 'domain')" (sortRequest)="sortBy('domain')" />
+                </th>
+                <th scope="col" [attr.aria-sort]="ariaSort(sort(), 'subDomain')">
+                  <app-dh-sort-button label="Sub-domain" [state]="ariaSort(sort(), 'subDomain')" (sortRequest)="sortBy('subDomain')" />
+                </th>
+                <th scope="col">Trustee</th>
+                <th scope="col" class="num" [attr.aria-sort]="ariaSort(sort(), 'failing')">
+                  <app-dh-sort-button label="Failing rules" [state]="ariaSort(sort(), 'failing')" (sortRequest)="sortBy('failing')" />
+                </th>
+                <th scope="col" class="num" [attr.aria-sort]="ariaSort(sort(), 'score')">
+                  <app-dh-sort-button label="Quality score" [state]="ariaSort(sort(), 'score')" (sortRequest)="sortBy('score')" />
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of pageRows(); track r.product.id) {
+                <tr>
+                  <td>
+                    <a [routerLink]="['/hub/data-products', r.product.id]" [attr.data-testid]="'dh-product-link-' + r.product.id">
+                      <strong>{{ r.product.name }}</strong>
+                    </a>
+                  </td>
+                  <td>{{ r.domainName }}</td>
+                  <td>{{ r.product.subDomain }}</td>
+                  <td [class.muted]="!r.product.trustee">{{ r.product.trustee ?? 'Unassigned' }}</td>
+                  <td class="num">
+                    @if (r.ruleCount) {
+                      {{ r.failing }} <span class="muted">of {{ r.ruleCount }}</span>
+                    } @else {
+                      <span class="muted">No rules</span>
+                    }
+                  </td>
+                  <td class="num"><app-dh-score-value [score]="r.product.score" /></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-pagination [page]="currentPage()" [pageSize]="pageSize" [total]="rows().length" (pageChange)="page.set($event)" />
+      }
+    </section>
+  }
+</section>

@@ -1,0 +1,101 @@
+<section class="card stack-lg" aria-labelledby="dh-maturity-title">
+  <header class="page-head">
+    <div>
+      <h2 id="dh-maturity-title">Data Maturity</h2>
+      <p class="muted">{{ intro }}</p>
+    </div>
+  </header>
+
+  @if (tree().length === 0) {
+    <app-state-panel
+      kind="empty"
+      title="No maturity assessments yet"
+      message="Levels appear here once data products have been assessed."
+      [compact]="true"
+    />
+  } @else {
+    <app-dh-maturity-summary [summary]="summary()" />
+
+    <section class="stack" aria-labelledby="dh-maturity-heatmap-title">
+      <div class="card-head">
+        <div>
+          <h3 id="dh-maturity-heatmap-title">Maturity heatmap</h3>
+          <p class="muted small" aria-live="polite">
+            Showing {{ shownProducts() }} of {{ summary().productCount }} data products in {{ visible().length }}
+            domain{{ visible().length === 1 ? '' : 's' }}
+          </p>
+        </div>
+        <div class="row">
+          <button type="button" class="btn small" [disabled]="allExpanded() || visible().length === 0" (click)="expandAll()">Expand all</button>
+          <button type="button" class="btn small" [disabled]="noneExpanded() || visible().length === 0" (click)="collapseAll()">Collapse all</button>
+          <button type="button" class="btn small" [disabled]="visible().length === 0" (click)="openFullView()">
+            <app-icon name="eye" [size]="14" />Full view
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar" role="group" aria-label="Filter the heatmap">
+        <label class="field grow"
+          >Search
+          <input
+            type="search"
+            placeholder="Data product or sub-domain"
+            [value]="filters().search"
+            (input)="setSearch($any($event.target).value)"
+          />
+        </label>
+        <label class="field"
+          >Domain
+          <select (change)="setDomain($any($event.target).value)">
+            <option value="" [selected]="filters().domainId === ''">All domains</option>
+            @for (d of tree(); track d.domainId) {
+              <option [value]="d.domainId" [selected]="filters().domainId === d.domainId">{{ d.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="field"
+          >Overall level
+          <select (change)="setLevel($any($event.target).value)">
+            <option value="" [selected]="filters().level === null">Any level</option>
+            @for (l of levels; track l.level) {
+              <option [value]="l.level" [selected]="filters().level === l.level">{{ l.level }} {{ l.name }}</option>
+            }
+          </select>
+        </label>
+        <button type="button" class="chip" [attr.aria-pressed]="filters().gapsOnly" (click)="toggleGaps()">Has gaps (level 1 or 2)</button>
+        @if (filtering()) {
+          <button type="button" class="btn small ghost" (click)="clear()"><app-icon name="x" [size]="13" />Clear filters</button>
+        }
+      </div>
+
+      @if (visible().length === 0) {
+        <app-state-panel kind="no-results" title="No data products match" message="Change the search or filters." [compact]="true">
+          <button type="button" class="btn small" (click)="clear()">Clear filters</button>
+        </app-state-panel>
+      } @else {
+        <app-dh-maturity-heatmap [tree]="visible()" [capabilities]="capabilities()" [expanded]="expanded()" (toggled)="toggle($event)" />
+      }
+
+      <app-dh-maturity-legend />
+    </section>
+  }
+</section>
+
+<dialog #fullView class="full-view" aria-labelledby="dh-maturity-full-title">
+  <div class="full-head">
+    <button type="button" class="btn small" (click)="closeFullView()"><app-icon name="x" [size]="14" />Back</button>
+    <h2 id="dh-maturity-full-title">Data Maturity, full view</h2>
+    <span class="muted small">{{ shownProducts() }} data products</span>
+  </div>
+  @if (visible().length) {
+    <app-dh-maturity-heatmap
+      idPrefix="dh-maturity-full"
+      caption="Data maturity by domain and data product, full view"
+      [tree]="visible()"
+      [capabilities]="capabilities()"
+      [expanded]="fullExpanded()"
+      (toggled)="toggleInFullView($event)"
+    />
+  }
+  <app-dh-maturity-legend />
+</dialog>

@@ -1,0 +1,6 @@
+<svg [attr.viewBox]="'0 0 ' + width() + ' ' + height()" [attr.width]="width()" [attr.height]="height()" role="img" [attr.aria-label]="label()" style="display: block; max-width: 100%; height: auto">
+  <polyline [attr.points]="points()" fill="none" stroke="var(--ink-2)" stroke-width="1.5" stroke-linejoin="round" />
+  @if (last(); as l) {
+    <circle [attr.cx]="l.x" [attr.cy]="l.y" r="3" [attr.fill]="anomaly() ? 'var(--danger-fg)' : 'var(--ink-2)'" />
+  }
+</svg>

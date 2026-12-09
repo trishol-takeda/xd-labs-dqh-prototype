@@ -1,0 +1,5 @@
+<span class="delta mono" [class]="'delta mono ' + tone()" [attr.data-direction]="direction()">
+  <app-icon [name]="icon()" [size]="12" aria-hidden="true" />
+  <span aria-hidden="true">{{ text() }}</span>
+  <span class="sr-only">{{ spoken() }}</span>
+</span>

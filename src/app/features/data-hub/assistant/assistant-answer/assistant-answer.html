@@ -1,0 +1,82 @@
+<div class="answer">
+  @for (block of answer().blocks; track $index) {
+    @switch (block.type) {
+      @case ('text') {
+        <p class="answer-text">
+          @for (segment of block.segments; track $index) {
+            @if (segment.strong) {
+              <strong>{{ segment.text }}</strong>
+            } @else {
+              {{ segment.text }}
+            }
+          }
+        </p>
+      }
+      @case ('scores') {
+        <section class="answer-card" [attr.aria-label]="block.title">
+          <h3>{{ block.title }}</h3>
+          <ul class="plain scores">
+            @for (row of block.rows; track row.label) {
+              <li class="score-row">
+                <span class="score-label">
+                  @if (row.route) {
+                    <a [routerLink]="row.route">{{ row.label }}</a>
+                  } @else {
+                    {{ row.label }}
+                  }
+                  @if (row.note) {
+                    <span class="score-note">{{ row.note }}</span>
+                  }
+                </span>
+                <span class="bar" aria-hidden="true"><span [class]="'fill ' + bandTone(row.score)" [style.width]="barWidth(row.score)"></span></span>
+                <span class="score-value mono">{{ pct(row.score) }}</span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+      @case ('list') {
+        <section class="answer-card" [attr.aria-label]="block.title">
+          <h3>{{ block.title }}</h3>
+          <ul class="plain items">
+            @for (row of block.rows; track $index) {
+              <li class="item">
+                <span [class]="'dot ' + (row.tone ?? 'neutral')" aria-hidden="true"></span>
+                <span class="item-body">
+                  @if (row.route) {
+                    <a class="item-label wrap" [routerLink]="row.route">{{ row.label }}</a>
+                  } @else {
+                    <span class="item-label wrap">{{ row.label }}</span>
+                  }
+                  <span class="item-detail">{{ row.detail }}</span>
+                </span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+      @case ('links') {
+        <div class="answer-links">
+          @for (link of block.links; track link.route + link.label) {
+            <a class="btn small" [routerLink]="link.route">{{ link.label }}<app-icon name="arrow-right" [size]="14" /></a>
+          }
+        </div>
+      }
+      @case ('suggestions') {
+        <div class="answer-suggestions" role="group" aria-label="Follow-up questions">
+          @for (q of block.questions; track q) {
+            <button type="button" class="suggestion" (click)="question.emit(q)">
+              <span>{{ q }}</span><app-icon name="chevron" [size]="14" />
+            </button>
+          }
+        </div>
+      }
+    }
+  }
+  @if (answer().sources.length) {
+    <p class="answer-sources">
+      <app-icon name="database" [size]="13" />
+      <span><span class="sr-only">Sources: </span>{{ answer().sources.join(' · ') }}</span>
+    </p>
+  }
+</div>

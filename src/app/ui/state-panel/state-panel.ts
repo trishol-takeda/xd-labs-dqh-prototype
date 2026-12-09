@@ -27,6 +27,8 @@ export class StatePanel {
   readonly message = input('');
   /** Compact variant for use inside cards and tables. */
   readonly compact = input(false);
+  /** Heading level of the title; 2 by default, deeper when the panel sits under an h2 or h3. */
+  readonly headingLevel = input<2 | 3 | 4>(2);
   protected readonly icon = computed(() => {
     const kind = this.kind();
     return kind === 'loading' ? '' : ICONS[kind];

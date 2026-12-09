@@ -1,0 +1,6 @@
+:host { display: block; min-width: 64px; }
+.track { display: block; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.fill { display: block; height: 100%; border-radius: 999px; background: var(--muted); }
+.fill.success { background: var(--success-fg); }
+.fill.warning { background: var(--warning-fg); }
+.fill.danger { background: var(--danger-fg); }

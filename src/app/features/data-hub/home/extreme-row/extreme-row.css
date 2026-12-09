@@ -1,0 +1,6 @@
+:host { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; }
+.label { display: inline-flex; align-items: center; gap: 4px; }
+.name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.strong, a { font-weight: 600; }
+.note { margin-left: 6px; }
+.score { font-weight: 600; }

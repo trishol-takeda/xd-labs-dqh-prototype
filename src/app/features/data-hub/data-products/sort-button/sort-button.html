@@ -1,0 +1,6 @@
+<button type="button" class="th-btn" (click)="sortRequest.emit()">
+  {{ label() }}
+  @if (state() !== 'none') {
+    <app-icon [name]="state() === 'ascending' ? 'arrow-up' : 'arrow-down'" [size]="13" />
+  }
+</button>

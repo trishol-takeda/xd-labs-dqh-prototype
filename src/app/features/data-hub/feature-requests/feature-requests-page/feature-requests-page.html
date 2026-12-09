@@ -1,0 +1,101 @@
+<div class="fr-page">
+  <div class="page-head">
+    <div>
+      <h2 data-testid="dh-feature-requests-heading">{{ copy.heading }}</h2>
+      <p class="muted">{{ copy.subheading }}</p>
+    </div>
+    <button type="button" class="btn primary" data-testid="dh-feature-requests-open-dialog" (click)="openRequestDialog($event)">
+      {{ copy.requestButton }}
+    </button>
+  </div>
+
+  <section class="card flush" aria-labelledby="dh-feature-requests-list-heading" [attr.aria-busy]="store.status() === 'loading'">
+    <h3 id="dh-feature-requests-list-heading" class="sr-only">{{ copy.heading }}</h3>
+
+    @switch (store.status()) {
+      @case ('loading') {
+        <div data-testid="dh-feature-requests-loading">
+          <span class="sr-only" role="status">Loading feature requests…</span>
+          @for (row of skeletonRows; track row) {
+            <div class="fr-row" aria-hidden="true">
+              <div class="fr-total"><app-skeleton size="lg" width="3.5rem" /></div>
+              <div class="fr-main stack">
+                <app-skeleton size="sm" width="60%" />
+                <app-skeleton size="xs" width="40%" />
+              </div>
+              <div class="fr-vote"><app-skeleton size="md" /></div>
+            </div>
+          }
+        </div>
+      }
+      @case ('error') {
+        <div data-testid="dh-feature-requests-error">
+          <app-state-panel kind="error" [compact]="true" [title]="copy.loadError">
+            <button type="button" class="btn" data-testid="dh-feature-requests-retry" (click)="store.load()">
+              <app-icon name="refresh" [size]="14" />{{ copy.retry }}
+            </button>
+          </app-state-panel>
+        </div>
+      }
+      @default {
+        @if (store.isEmpty()) {
+          <div data-testid="dh-feature-requests-empty">
+            <app-state-panel kind="empty" [compact]="true" [title]="copy.emptyTitle" [message]="copy.emptyText">
+              <button type="button" class="btn primary" (click)="openRequestDialog($event)">{{ copy.requestButton }}</button>
+            </app-state-panel>
+          </div>
+        } @else {
+          <div class="fr-row fr-head" aria-hidden="true">
+            <span class="fr-total">{{ copy.columnTotal }}</span>
+            <span class="fr-main">{{ copy.columnRequest }}</span>
+            <span class="fr-vote">{{ copy.columnVote }}</span>
+          </div>
+          <ol class="fr-list" data-testid="dh-feature-requests-list">
+            @for (request of store.items(); track request.id) {
+              <li class="fr-row" data-testid="dh-feature-request-row" [attr.data-request-id]="request.id">
+                <div class="fr-total" data-testid="dh-feature-request-total">
+                  <span class="fr-count mono">{{ request.voteCount }}</span>
+                  <span class="fr-word">{{ voteWord(request.voteCount) }}</span>
+                </div>
+                <div class="fr-main">
+                  <p class="fr-title wrap" data-testid="dh-feature-request-title">{{ request.title }}</p>
+                  <p class="fr-byline" data-testid="dh-feature-request-byline">{{ byline(request) }}</p>
+                </div>
+                <div class="fr-vote">
+                  @if (request.hasVoted) {
+                    <button
+                      type="button"
+                      class="btn small fr-vote-btn voted"
+                      data-testid="dh-feature-request-vote"
+                      aria-pressed="true"
+                      [attr.aria-label]="copy.voteRemoveLabel"
+                      (click)="store.toggleVote(request.id)"
+                    >
+                      <app-icon name="check" [size]="14" />{{ copy.voteAdded }}
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="btn small fr-vote-btn"
+                      data-testid="dh-feature-request-vote"
+                      aria-pressed="false"
+                      [attr.aria-label]="copy.voteAddLabel"
+                      (click)="store.toggleVote(request.id)"
+                    >
+                      {{ copy.voteAdd }}
+                    </button>
+                  }
+                </div>
+              </li>
+            }
+          </ol>
+        }
+      }
+    }
+  </section>
+</div>
+
+@if (dialogOpen()) {
+  <app-dh-request-feature-dialog (created)="onCreated($event)" (closed)="closeDialog()" />
+}
+<app-dh-toast-region />

@@ -1,0 +1,53 @@
+<div class="table-wrap heatmap" role="region" [attr.aria-labelledby]="idPrefix() + '-caption'" tabindex="0">
+  <table>
+    <caption [id]="idPrefix() + '-caption'">
+      {{ caption() }}. Domain rows show averages; expand a domain to see its data products.
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col" class="label-col">Domain / data product</th>
+        @for (c of capabilities(); track c) {
+          <th scope="col" class="cap">{{ c }}</th>
+        }
+        <th scope="col" class="cap overall">Overall</th>
+      </tr>
+    </thead>
+    @for (d of view(); track d.row.domainId) {
+      <tbody [id]="idPrefix() + '-' + d.row.domainId">
+        <tr class="domain">
+          <th scope="row" class="label-col">
+            <button type="button" class="toggle" [attr.aria-expanded]="d.expanded" (click)="toggled.emit(d.row.domainId)">
+              <app-icon name="chevron" [size]="16" [class.open]="d.expanded" />
+              <span class="name">{{ d.row.name }}</span>
+              <span class="count muted">{{ d.countLabel }}</span>
+            </button>
+          </th>
+          @for (cell of d.cells; track $index) {
+            <td [class]="'cell agg tone-' + cell.tone" [title]="capabilities()[$index] + ': ' + cell.label">
+              <span aria-hidden="true">{{ cell.text }}</span><span class="sr-only">{{ cell.label }}</span>
+            </td>
+          }
+          <td [class]="'cell agg overall tone-' + d.overall.tone" [title]="'Overall: ' + d.overall.label">
+            <span aria-hidden="true">{{ d.overall.text }}</span><span class="sr-only">{{ d.overall.label }}</span>
+          </td>
+        </tr>
+        @for (p of d.products; track p.row.productId) {
+          <tr class="product">
+            <th scope="row" class="label-col">
+              <a [routerLink]="['/hub/data-products', p.row.productId]">{{ p.row.name }}</a>
+              <span class="sub muted">{{ p.row.subDomain }}</span>
+            </th>
+            @for (cell of p.cells; track $index) {
+              <td [class]="'cell tone-' + cell.tone" [title]="capabilities()[$index] + ': ' + cell.label">
+                <span aria-hidden="true">{{ cell.text }}</span><span class="sr-only">{{ cell.label }}</span>
+              </td>
+            }
+            <td [class]="'cell agg overall tone-' + p.overall.tone" [title]="'Overall: ' + p.overall.label">
+              <span aria-hidden="true">{{ p.overall.text }}</span><span class="sr-only">{{ p.overall.label }}</span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    }
+  </table>
+</div>

@@ -1,0 +1,264 @@
+<section class="stack-lg" aria-labelledby="dh-pm-heading">
+  <div>
+    <h3 id="dh-pm-heading">Pipeline Monitor</h3>
+    <p class="muted small">
+      The state of each ingestion pipeline comes from its latest run; the last 10 runs are kept. Times are UTC, as of the last catalogue run on
+      {{ date(store.lastRunAt()) }}.
+    </p>
+  </div>
+
+  @if (all().length === 0) {
+    <app-state-panel kind="empty" [headingLevel]="3" title="No pipelines to monitor yet" message="Pipelines appear here once a data product's ingestion is registered with the Data Hub." />
+  } @else {
+    <section aria-labelledby="dh-pm-summary">
+      <h4 id="dh-pm-summary" class="sr-only">Summary</h4>
+      <ul class="plain tile-grid">
+        <li class="tile">
+          <span class="label">Pipelines monitored</span>
+          <span class="big">{{ all().length }}</span>
+          <span class="sub">Success rate over their last 10 runs: {{ estateSuccessRate() ?? '—' }}%</span>
+        </li>
+        @for (s of tileStatuses; track s) {
+          <li class="tile" [class.alert]="s === 'failed' && counts().failed > 0">
+            <span class="label"><app-badge [label]="info[s].label" [tone]="info[s].tone" [icon]="info[s].icon" /></span>
+            <span class="big">{{ counts()[s] }}</span>
+            <span class="sub">{{ tileText[s] }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="dh-pm-list">
+      <h4 id="dh-pm-list" class="sr-only">Pipelines</h4>
+      <div class="toolbar">
+        <label class="field grow"
+          >Search
+          <input
+            type="search"
+            placeholder="Pipeline, data product, owner or domain"
+            [value]="filter().search"
+            (input)="patchFilter({ search: $any($event.target).value })"
+          />
+        </label>
+        <label class="field"
+          >Domain
+          <select (change)="patchFilter({ domainId: $any($event.target).value })">
+            <option value="" [selected]="!filter().domainId">All domains</option>
+            @for (d of domains(); track d.id) {
+              <option [value]="d.id" [selected]="d.id === filter().domainId">{{ d.name }}</option>
+            }
+          </select>
+        </label>
+        <fieldset>
+          <legend>Latest run status</legend>
+          @for (s of statusOptions; track s) {
+            <button type="button" class="chip" [attr.aria-pressed]="filter().statuses.includes(s)" (click)="toggleStatus(s)">
+              {{ info[s].label }} ({{ counts()[s] }})
+            </button>
+          }
+        </fieldset>
+        <button type="button" class="chip" [attr.aria-pressed]="filter().pinnedOnly" (click)="patchFilter({ pinnedOnly: !filter().pinnedOnly })">
+          Pinned only ({{ pinnedCount() }})
+        </button>
+        @if (filtersActive()) {
+          <button type="button" class="btn small ghost" (click)="clearFilters()"><app-icon name="x" [size]="13" />Clear filters</button>
+        }
+      </div>
+
+      @if (rows().length === 0) {
+        <app-state-panel kind="no-results" [headingLevel]="4" title="No pipelines match" message="Change the search or filters." [compact]="true">
+          <button type="button" class="btn small" (click)="clearFilters()">Clear filters</button>
+        </app-state-panel>
+      } @else {
+        <p class="small muted" role="status" aria-live="polite">Showing {{ rows().length }} of {{ all().length }} pipelines</p>
+        <div class="table-wrap readable" tabindex="0" role="region" aria-label="Pipelines table, scrolls sideways">
+          <table>
+            <caption class="sr-only">
+              Pipelines with their latest run status. Expand a row for its run history.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" class="icon-col"><span class="sr-only">Run history</span></th>
+                <th scope="col" [attr.aria-sort]="ariaSortFor('name')">
+                  <button type="button" class="sort" (click)="sortBy('name')">Pipeline <app-icon class="dir" [name]="sortIcon('name')" [size]="12" /></button>
+                </th>
+                <th scope="col">Data product</th>
+                <th scope="col">Domain</th>
+                <th scope="col" [attr.aria-sort]="ariaSortFor('status')">
+                  <button type="button" class="sort" (click)="sortBy('status')">Status <app-icon class="dir" [name]="sortIcon('status')" [size]="12" /></button>
+                </th>
+                <th scope="col" [attr.aria-sort]="ariaSortFor('lastRun')">
+                  <button type="button" class="sort" (click)="sortBy('lastRun')">Last run <app-icon class="dir" [name]="sortIcon('lastRun')" [size]="12" /></button>
+                </th>
+                <th scope="col" class="num" [attr.aria-sort]="ariaSortFor('successRate')">
+                  <button type="button" class="sort" (click)="sortBy('successRate')">
+                    Success rate <app-icon class="dir" [name]="sortIcon('successRate')" [size]="12" />
+                  </button>
+                </th>
+                <th scope="col">Owner</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of visible(); track r.pipeline.id) {
+                @let open = expanded().has(r.pipeline.id);
+                <tr>
+                  <td class="icon-col">
+                    <button
+                      type="button"
+                      class="btn small ghost expander"
+                      [attr.aria-expanded]="open"
+                      [attr.aria-controls]="'dh-pm-runs-' + r.pipeline.id"
+                      [attr.aria-label]="'Run history for ' + r.pipeline.name"
+                      (click)="toggleExpanded(r.pipeline.id)"
+                    >
+                      <app-icon class="chev" name="chevron" [size]="14" />
+                    </button>
+                  </td>
+                  <td>
+                    <span class="name">{{ r.pipeline.name }}</span>
+                    <br /><span class="small muted">{{ r.pipeline.schedule }}</span>
+                  </td>
+                  <td>
+                    <a [routerLink]="['/hub/data-products', r.pipeline.productId]">{{ r.productName }}</a>
+                  </td>
+                  <td>{{ r.domainName }}</td>
+                  <td>
+                    <app-badge [label]="info[r.status].label" [tone]="info[r.status].tone" [icon]="info[r.status].icon" />
+                    @if (r.status === 'failed' && isAcknowledged(r.pipeline)) {
+                      <br /><span class="small muted">Acknowledged</span>
+                    }
+                  </td>
+                  <td class="mono">{{ date(r.lastRunAt) }}</td>
+                  <td class="num">
+                    <span [class]="'tone-' + rateTone(r.successRate)">{{ r.successRate === null ? '—' : r.successRate + '%' }}</span>
+                  </td>
+                  <td>{{ r.pipeline.owner }}</td>
+                  <td>
+                    <span class="actions">
+                      <button
+                        type="button"
+                        class="btn small pin"
+                        [attr.aria-pressed]="isPinned(r.pipeline)"
+                        [attr.aria-label]="'Pin ' + r.pipeline.name"
+                        (click)="interactions.togglePin('pipeline', r.pipeline.id)"
+                      >
+                        <app-icon name="flag" [size]="14" />
+                      </button>
+                      <button type="button" class="btn small" [attr.aria-label]="'Details for ' + r.pipeline.name" (click)="openDetails(r.pipeline.id)">
+                        <app-icon name="eye" [size]="14" />Details
+                      </button>
+                    </span>
+                  </td>
+                </tr>
+                @if (open) {
+                  <tr class="expanded" [id]="'dh-pm-runs-' + r.pipeline.id">
+                    <td colspan="9">
+                      <app-dh-run-history [runs]="r.pipeline.runs" [caption]="'Last ' + r.pipeline.runs.length + ' runs of ' + r.pipeline.name + ', newest first'" />
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (rows().length > pageSize) {
+          <app-pagination [page]="page()" [pageSize]="pageSize" [total]="rows().length" (pageChange)="page.set($event)" />
+        }
+      }
+    </section>
+  }
+</section>
+
+@if (selectedDetails(); as d) {
+  <app-dh-monitor-sheet eyebrow="Pipeline" [heading]="d.row.pipeline.name" (closed)="closeDetails()">
+    <div class="row">
+      <app-badge [label]="info[d.row.status].label" [tone]="info[d.row.status].tone" [icon]="info[d.row.status].icon" />
+      @if (isSubscribed(d.row.pipeline)) {
+        <app-badge label="Subscribed (simulated)" tone="info" icon="check" />
+      }
+      @if (isPinned(d.row.pipeline)) {
+        <app-badge label="Pinned" tone="accent" icon="flag" />
+      }
+    </div>
+
+    @if (d.latest?.message; as message) {
+      <div class="callout" [class.danger]="d.row.status === 'failed'" [class.warning]="d.row.status !== 'failed'" role="note">
+        <app-icon name="alert" [size]="16" />
+        <div>
+          <strong>Latest run, {{ date(d.latest?.startedAt ?? null) }}</strong>
+          <p>{{ message }}</p>
+          @if (d.failuresInRow > 1) {
+            <p class="small">{{ d.failuresInRow }} failed runs in a row.</p>
+          }
+        </div>
+      </div>
+    }
+
+    <section class="stack" aria-labelledby="dh-pm-d-overview">
+      <h4 id="dh-pm-d-overview">Overview</h4>
+      <dl class="kv-grid">
+        <div class="kv">
+          <dt>Data product</dt>
+          <dd><a [routerLink]="['/hub/data-products', d.row.pipeline.productId]">{{ d.row.productName }}</a></dd>
+        </div>
+        <div class="kv"><dt>Domain</dt><dd>{{ d.row.domainName }}</dd></div>
+        <div class="kv"><dt>Owner</dt><dd>{{ d.row.pipeline.owner }}</dd></div>
+        <div class="kv"><dt>Schedule</dt><dd>{{ d.row.pipeline.schedule }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="stack" aria-labelledby="dh-pm-d-perf">
+      <h4 id="dh-pm-d-perf">Performance</h4>
+      <dl class="kv-grid">
+        <div class="kv"><dt>Success rate</dt><dd>{{ d.row.successRate === null ? '—' : d.row.successRate + '%' }}</dd></div>
+        <div class="kv"><dt>Average duration</dt><dd>{{ minutes(d.avgDuration) }}</dd></div>
+        <div class="kv"><dt>Last run</dt><dd>{{ date(d.row.lastRunAt) }}</dd></div>
+        <div class="kv"><dt>Last success</dt><dd>{{ date(d.lastSuccess?.startedAt ?? null) }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="stack" aria-labelledby="dh-pm-d-tables">
+      <h4 id="dh-pm-d-tables">Tables it loads ({{ d.tables.length }})</h4>
+      <ul class="plain runs">
+        @for (t of d.tables; track t.id) {
+          <li class="name">{{ t.schema }}.{{ t.name }}</li>
+        }
+      </ul>
+      <a class="small" routerLink="/hub/monitoring/tables">Open the Data Table Monitor</a>
+    </section>
+
+    <section class="stack" aria-labelledby="dh-pm-d-runs">
+      <h4 id="dh-pm-d-runs">Run history</h4>
+      <app-dh-run-history [runs]="d.row.pipeline.runs" caption="Newest first" />
+    </section>
+
+    <section class="stack" aria-labelledby="dh-pm-d-actions">
+      <h4 id="dh-pm-d-actions">Actions</h4>
+      <p class="hint"><app-icon name="info" [size]="14" />Simulated: kept in this browser only. No alert is sent and no pipeline is changed.</p>
+      <div class="sheet-actions">
+        <button
+          type="button"
+          class="btn small"
+          [attr.aria-pressed]="isSubscribed(d.row.pipeline)"
+          (click)="interactions.toggleSubscription('pipeline', d.row.pipeline.id)"
+        >
+          <app-icon [name]="isSubscribed(d.row.pipeline) ? 'check' : 'flag'" [size]="14" />Subscribe to alerts
+        </button>
+        <button
+          type="button"
+          class="btn small pin"
+          [attr.aria-pressed]="isPinned(d.row.pipeline)"
+          (click)="interactions.togglePin('pipeline', d.row.pipeline.id)"
+        >
+          <app-icon name="flag" [size]="14" />Pin
+        </button>
+        @if (d.row.status === 'failed') {
+          <button type="button" class="btn small" [disabled]="isAcknowledged(d.row.pipeline)" (click)="acknowledge(d.row.pipeline)">
+            <app-icon name="check" [size]="14" />{{ isAcknowledged(d.row.pipeline) ? 'Failure acknowledged' : 'Acknowledge failure' }}
+          </button>
+        }
+      </div>
+    </section>
+  </app-dh-monitor-sheet>
+}
